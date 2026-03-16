@@ -1,17 +1,12 @@
 flask
+gunicorn
 transformers
 torch
+tensorflow-cpu
 opencv-python-headless
 fer
 librosa
 numpy
-tensorflow-cpu
-reportlab
-scikit-learn
 pandas
-gunicorn
-
-we used: 
-opencv-python-headless
-tensorflow-cpu
-because they deploy better on Render servers.
+scikit-learn
+reportlab
