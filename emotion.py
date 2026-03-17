@@ -3,7 +3,7 @@ from transformers import pipeline
 # Load model once at startup
 emotion_model = pipeline(
     "text-classification",
-    model="j-hartmann/emotion-english-distilroberta-base",
+    model="bhadresh-savani/distilbert-base-uncased-emotion",
     top_k=1
 )
 

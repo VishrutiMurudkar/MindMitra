@@ -1,6 +1,9 @@
 live_voice_emotion = None
 live_face_emotion = None
 
+import os
+os.environ["TRANSFORMERS_NO_TF"] = "1"
+
 from flask import Flask, request, jsonify, render_template, session, redirect, send_file
 
 # Database
@@ -63,7 +66,7 @@ from emotion_personality import generate_emotional_personality
 
 from emotional_growth import analyze_emotional_growth
 
-from face_emotion import detect_face_emotion
+#from face_emotion import detect_face_emotion
 
 from self_reflection import generate_self_reflection
 
@@ -525,20 +528,20 @@ def therapists():
     from therapists import get_therapists
     return jsonify({"therapists": get_therapists()})
 
-@app.route("/face_emotion", methods=["POST"])
-def face_emotion():
+#@app.route("/face_emotion", methods=["POST"])
+#def face_emotion():
 
-    file = request.files["image"]
-    path = "temp_face.jpg"
-    file.save(path)
-    global live_face_emotion
+ #   file = request.files["image"]
+  #  path = "temp_face.jpg"
+   # file.save(path)
+    #global live_face_emotion
 
-    emotion = detect_face_emotion(path)
-    live_face_emotion = emotion
+    #emotion = detect_face_emotion(path)
+    #live_face_emotion = emotion
 
-    return jsonify({
-        "emotion": emotion
-    })
+    #return jsonify({
+     #   "emotion": emotion
+    #})
 
 @app.route("/ai_reflection")
 def ai_reflection():
