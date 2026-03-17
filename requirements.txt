@@ -2,11 +2,10 @@ flask
 gunicorn
 transformers==4.46.3
 torch==2.1.0
-#tensorflow-cpu==2.13.0
+numpy<2
 opencv-python-headless==4.8.1.78
-#fer
 librosa
-numpy
 pandas
 scikit-learn
 reportlab
+deep-translator
