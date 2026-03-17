@@ -1,35 +1,17 @@
-from transformers import pipeline
-
-# Load model once at startup
-emotion_model = pipeline(
-    "text-classification",
-    model="bhadresh-savani/distilbert-base-uncased-emotion",
-    top_k=1
-)
-
-
 def detect_emotion(text):
 
-    result = emotion_model(text[:512])
+    text = text.lower()
 
-    emotion = result[0][0]["label"]
-
-    if emotion == "joy":
-        return "happiness"
-
-    if emotion == "sadness":
+    if "sad" in text or "tired" in text:
         return "sadness"
 
-    if emotion == "anger":
-        return "anger"
-
-    if emotion == "fear":
+    elif "anxious" in text or "worried" in text:
         return "anxiety"
 
-    if emotion == "love":
+    elif "happy" in text or "good" in text:
         return "happiness"
 
-    if emotion == "surprise":
-        return "neutral"
+    elif "angry" in text:
+        return "anger"
 
     return "neutral"
