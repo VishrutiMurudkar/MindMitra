@@ -66,7 +66,7 @@ from emotion_personality import generate_emotional_personality
 
 from emotional_growth import analyze_emotional_growth
 
-#from face_emotion import detect_face_emotion
+
 
 from self_reflection import generate_self_reflection
 
@@ -528,20 +528,6 @@ def therapists():
     from therapists import get_therapists
     return jsonify({"therapists": get_therapists()})
 
-#@app.route("/face_emotion", methods=["POST"])
-#def face_emotion():
-
- #   file = request.files["image"]
-  #  path = "temp_face.jpg"
-   # file.save(path)
-    #global live_face_emotion
-
-    #emotion = detect_face_emotion(path)
-    #live_face_emotion = emotion
-
-    #return jsonify({
-     #   "emotion": emotion
-    #})
 
 @app.route("/ai_reflection")
 def ai_reflection():
@@ -561,6 +547,9 @@ def trigger_analysis():
 def daily_report():
     report = generate_daily_report()
     return jsonify(report)
+
+def detect_face_emotion(image_path):
+    return None
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
