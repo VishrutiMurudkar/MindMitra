@@ -4,3 +4,8 @@ __pycache__/
 .env
 
 mindmitra.db
+# local backups and temporary files
+*.bak
+*.bak2
+*.bak3
+temp_audio.*

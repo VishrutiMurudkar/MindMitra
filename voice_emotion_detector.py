@@ -6,7 +6,7 @@ def detect_voice_emotion(audio_path):
     y, sr = librosa.load(audio_path)
 
     energy = np.mean(librosa.feature.rms(y=y))
-    pitch = np.mean(librosa.yin(y, 50, 300))
+    pitch = np.mean(librosa.yin(y, fmin=50, fmax=300))
 
     if energy > 0.1 and pitch > 200:
         return "stress"

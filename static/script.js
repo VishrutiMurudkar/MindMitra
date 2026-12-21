@@ -1,3 +1,10 @@
+/* CHART FIX: destroy an old chart on a canvas before drawing a new one */
+function resetCanvas(ctx) {
+    const old = Chart.getChart(ctx.canvas)
+    if (old) old.destroy()
+    return ctx
+}
+
 let typingStart = 0
 
 /* LOGIN SYSTEM  */
@@ -567,7 +574,7 @@ fetch("/wellness_report")
 .then(res=>res.json())
 .then(data=>{
 
-let insights=document.getElementById("aiInsights");
+let insights = document.getElementById("AnalyticsInsights") || document.getElementById("aiInsights");
 let patterns=[];
 
 if(data.summary.stress>data.summary.happiness){
@@ -724,7 +731,7 @@ function loadEmotionTrend() {
 
             let ctx = document.getElementById("emotionTrend").getContext("2d")
 
-            new Chart(ctx, {
+            new Chart(resetCanvas(ctx), {
                 type: "line",
                 data: {
                     labels: timestamps,
@@ -782,7 +789,7 @@ function loadEmotionRadar() {
 
         .then(data => {
 
-            let ctx = document.getElementById("emotionRadar").getContext("2d")
+            let ctx = (document.getElementById("EmotionRadar") || document.getElementById("emotionRadar")).getContext("2d")
 
             let summary = data.summary
 
@@ -794,7 +801,7 @@ function loadEmotionRadar() {
                 summary.anger
             ]
 
-            new Chart(ctx, {
+            new Chart(resetCanvas(ctx), {
 
                 type: "radar",
 
@@ -830,7 +837,7 @@ function loadAIInsights() {
         .then(res => res.json())
         .then(data => {
 
-            let insights = document.getElementById("aiInsights")
+            let insights = document.getElementById("AnalyticsInsights") || document.getElementById("aiInsights")
 
             insights.innerHTML = `
 
@@ -977,7 +984,7 @@ function loadDashboard() {
                 dashboardChart.destroy()
             }
 
-            dashboardChart = new Chart(ctx, {
+            dashboardChart = new Chart(resetCanvas(ctx), {
 
                 type: "radar",
 
@@ -1373,7 +1380,7 @@ function loadEmotionDrift() {
 
             let ctx = document.getElementById("driftChart").getContext("2d")
 
-            new Chart(ctx, {
+            new Chart(resetCanvas(ctx), {
                 type: "line",
 
                 data: {
@@ -1419,7 +1426,7 @@ function loadTriggerHeatmap() {
 
             let ctx = document.getElementById("triggerChart").getContext("2d")
 
-            new Chart(ctx, {
+            new Chart(resetCanvas(ctx), {
                 type: "bar",
 
                 data: {

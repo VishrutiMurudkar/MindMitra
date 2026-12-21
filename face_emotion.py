@@ -1,7 +1,7 @@
 from fer.fer import FER
 import cv2
 
-detector = FER(mtcnn=True)
+detector = FER(mtcnn=False)
 
 def detect_face_emotion(image_path):
 

@@ -473,12 +473,16 @@ def emotion_heatmap():
 def voice_emotion():
 
     file = request.files["audio"]
-    filepath = "temp_audio.wav"
+    filepath = "temp_audio.webm"
     file.save(filepath)
 
     global live_voice_emotion
 
-    emotion = detect_voice_emotion(filepath)
+    try:
+        emotion = detect_voice_emotion(filepath)
+    except Exception as e:
+        print("Voice error:", e)
+        emotion = None
     live_voice_emotion = emotion
 
     return jsonify({
