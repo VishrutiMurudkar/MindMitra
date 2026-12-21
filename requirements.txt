@@ -1,9 +1,25 @@
+# Web app
 flask
 gunicorn
-numpy<2
-opencv-python-headless==4.8.1.78
-librosa
+
+# Data and ML
+numpy>=2
 pandas
 scikit-learn
-reportlab
+
+# Voice emotion (pitch and energy analysis)
+librosa
+soundfile
+
+# Face emotion (fer also installs tensorflow and torch)
+fer==25.10.3
+moviepy==1.0.3
+setuptools<81
+opencv-python-headless>=4.10,<5
+tensorflow
+
+# Translation
 deep-translator
+
+# PDF reports
+reportlab
