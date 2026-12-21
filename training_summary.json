@@ -1,0 +1,17 @@
+{
+  "chosen": "Linear SVM",
+  "validation": {
+    "Naive Bayes": {
+      "validation_accuracy": 0.6295,
+      "validation_macro_f1": 0.3527
+    },
+    "Logistic Regression": {
+      "validation_accuracy": 0.875,
+      "validation_macro_f1": 0.8476
+    },
+    "Linear SVM": {
+      "validation_accuracy": 0.903,
+      "validation_macro_f1": 0.8735
+    }
+  }
+}
