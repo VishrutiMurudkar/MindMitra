@@ -1307,10 +1307,11 @@ function captureFace() {
 
 }
 
+let trackingTimer = null
+
 function startEmotionTracking() {
-
-    setInterval(scanEmotion, 3000)
-
+    if (trackingTimer) return
+    trackingTimer = setInterval(scanEmotion, 3000)
 }
 
 function scanEmotion() {
@@ -1337,9 +1338,9 @@ function scanEmotion() {
             .then(data => {
 
                 document.getElementById("liveEmotion").innerText =
-                    "Live Emotion: " + data.emotion
+                   "Live Emotion: " + (data.emotion || "no face found")
 
-                updateEmotionOrb(data.emotion)
+                if (data.emotion) updateEmotionOrb(data.emotion)
 
             })
     })

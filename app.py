@@ -548,8 +548,43 @@ def daily_report():
     report = generate_daily_report()
     return jsonify(report)
 
-def detect_face_emotion(image_path):
-    return None
+
+# FACE EMOTION
+FACE_TO_APP = {
+    "happy": "happiness",
+    "sad": "sadness",
+    "angry": "anger",
+    "fear": "anxiety",
+    "disgust": "stress",
+    "surprise": "neutral",
+    "neutral": "neutral",
+}
+
+@app.route("/face_emotion", methods=["POST"])
+def face_emotion_route():
+    global live_face_emotion
+
+    file = request.files.get("image")
+    if file is None:
+        return jsonify({"emotion": None, "error": "no image"}), 400
+
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
+        file.save(tmp.name)
+        path = tmp.name
+
+    try:
+        from face_emotion import detect_face_emotion
+        raw = detect_face_emotion(path)
+    except Exception as e:
+        print("Face error:", e)
+        raw = None
+    finally:
+        os.remove(path)
+
+    emotion = FACE_TO_APP.get(raw) if raw else None
+    live_face_emotion = emotion
+    return jsonify({"emotion": emotion})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
