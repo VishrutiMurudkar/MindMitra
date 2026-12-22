@@ -953,7 +953,7 @@ updateEmotionMeter(emotion)
 }
 
 
-setInterval(loadStability, 5000)
+setInterval(loadStability, 60000)
 function loadStability() {
 
     fetch("/emotional_stability")

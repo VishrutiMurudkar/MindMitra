@@ -1,27 +1,15 @@
-from fer.fer import FER
-import cv2
-
-detector = FER(mtcnn=False)
-
 def detect_face_emotion(image_path):
-
     try:
-        image = cv2.imread(image_path)
-
-        if image is None:
-            return None
-
-        results = detector.detect_emotions(image)
-
-        if not results:
-            return None
-
-        emotions = results[0]["emotions"]
-
-        detected_emotion = max(emotions, key=emotions.get)
-
-        return detected_emotion
-
-    except Exception as e:
-        print("Face detection error:", e)
-        return None
+        import cv2
+        from fer import FER
+        detector = FER(mtcnn=False)
+        img = cv2.imread(image_path)
+        if img is None:
+            return 'neutral'
+        res = detector.detect_emotions(img)
+        if not res:
+            return 'neutral'
+        emotions = res[0].get('emotions', {})
+        return max(emotions, key=emotions.get) if emotions else 'neutral'
+    except Exception:
+        return 'neutral'
