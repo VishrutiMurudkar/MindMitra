@@ -168,7 +168,7 @@ def chat():
     # Crisis detection
     if detect_crisis(user_message_lower):
         return jsonify({
-            "response": "I'm really sorry you're feeling this way. You are not alone and your life matters.",
+            "response": "I'm really sorry you're feeling this way. You are not alone and your life matters. 💛 Please talk to someone right now: Tele-MANAS (free, 24x7) 14416, or call 112 if you are in immediate danger. If a family member or friend is nearby, please tell them how you feel.",
             "emotion": "crisis"
         })
 

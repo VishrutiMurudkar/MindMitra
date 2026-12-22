@@ -1,19 +1,15 @@
+CRISIS_PHRASES = [
+    "suicide", "suicidal", "kill myself", "end my life", "end it all",
+    "take my own life", "want to die", "wanna die", "better off dead",
+    "no reason to live", "can't live", "cant live", "life is pointless",
+    "don't want to live", "dont want to live", "don't want to be alive",
+    "dont want to be alive", "hurt myself", "harm myself", "self harm",
+    "self-harm",
+]
+
+
 def detect_crisis(message):
-
-    message = message.lower()
-
-    crisis_keywords = [
-        "suicide",
-        "kill myself",
-        "end my life",
-        "can't live",
-        "want to die",
-        "no reason to live",
-        "life is pointless"
-    ]
-
-    for word in crisis_keywords:
-        if word in message:
-            return True
-
-    return False
+    if not message:
+        return False
+    message = message.lower().replace("’", "'")
+    return any(phrase in message for phrase in CRISIS_PHRASES)
