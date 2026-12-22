@@ -1,16 +1,10 @@
-"""
-Text emotion detection for MindMitra.
-
-1. A short list of stress words (the training dataset has no "stress" label).
-2. A trained model (TF-IDF + linear classifier) for the other emotions.
-3. If the model file is missing, it falls back to the old simple keyword rules.
-"""
 import os
 import re
+import joblib
 
-MODEL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "text_emotion_model.joblib")
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "text_emotion_model.joblib")
 
-# The dataset uses joy/love/fear/surprise; the app uses these names
+# The dataset's 6 emotions -> MindMitra's labels
 LABEL_TO_APP = {
     "sadness": "sadness",
     "joy": "happiness",
@@ -20,48 +14,59 @@ LABEL_TO_APP = {
     "surprise": "neutral",
 }
 
+# The dataset has no "stress" label, so stress comes from a word list.
 STRESS_PATTERN = re.compile(
-    r"\b(stress\w*|overwhelm\w*|pressure|burn(?:ed|t)?[ -]?out|burnout|deadlines?)\b"
+    r"stress\w*|overwhelm\w*|pressure|burn(ed|t)?[ -]?out|burnout|deadlines?"
 )
 
-_model = None
+# Words that usually mean the person is asking for something, not describing a feeling.
+REQUEST_PATTERN = re.compile(
+    r"\b(tips?|exercises?|techniques?|suggest\w*|recommend\w*|give me|show me)\b"
+)
+
+NO_EMOTION_BELOW = 0.0      # model score below this = "none of the 6 emotions fits"
+REQUEST_UNSURE_BELOW = 0.5  # a request word + low confidence = treat as a request
+
+try:
+    _obj = joblib.load(MODEL_PATH)
+    _model = _obj if hasattr(_obj, "predict") else _obj.get("model")
+except Exception as e:
+    print("Text emotion model not loaded:", e)
+    _model = None
 
 
-def _load_model():
-    global _model
-    if _model is None and os.path.exists(MODEL_FILE):
-        import joblib
-        _model = joblib.load(MODEL_FILE)
-    return _model
-
-
-def keyword_fallback(text):
-    if "sad" in text or "tired" in text:
+def _keyword_fallback(text):
+    if any(w in text for w in ("sad", "tired", "lonely")):
         return "sadness"
-    if "anxious" in text or "worried" in text:
+    if any(w in text for w in ("anxious", "worried", "nervous")):
         return "anxiety"
-    if "happy" in text or "good" in text:
+    if any(w in text for w in ("happy", "good", "great")):
         return "happiness"
-    if "angry" in text:
+    if any(w in text for w in ("angry", "mad", "furious")):
         return "anger"
     return "neutral"
 
 
 def detect_emotion(text):
-    text = (text or "").lower().strip()
-    if not text:
+    if not text or not str(text).strip():
         return "neutral"
+    text = str(text).lower().strip()
 
     if STRESS_PATTERN.search(text):
         return "stress"
 
-    model = _load_model()
-    if model is None:
-        return keyword_fallback(text)
+    if _model is None:
+        return _keyword_fallback(text)
 
     try:
-        label = model.predict([text])[0]
+        scores = _model.decision_function([text])[0]
+        best = scores.max()
+        if best < NO_EMOTION_BELOW:
+            return "neutral"
+        if REQUEST_PATTERN.search(text) and best < REQUEST_UNSURE_BELOW:
+            return "neutral"
+        label = _model.classes_[scores.argmax()]
         return LABEL_TO_APP.get(label, "neutral")
-    except Exception as error:
-        print("Text emotion error:", error)
-        return keyword_fallback(text)
+    except Exception as e:
+        print("Text emotion error:", e)
+        return _keyword_fallback(text)
