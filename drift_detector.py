@@ -1,4 +1,5 @@
 import sqlite3
+from database import current_owner
 
 def detect_drift():
     """
@@ -10,7 +11,8 @@ def detect_drift():
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT emotion FROM mood_history ORDER BY id DESC LIMIT 3"
+        "SELECT emotion FROM mood_history WHERE owner=? ORDER BY id DESC LIMIT 3",
+        (current_owner(),)
     )
     rows = cursor.fetchall()
     conn.close()

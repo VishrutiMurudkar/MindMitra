@@ -1,5 +1,18 @@
 import sqlite3
 import os
+import uuid
+from flask import session, has_request_context
+
+
+def current_owner():
+    """Who is using the app right now: a logged-in user, or a private per-browser guest."""
+    if not has_request_context():
+        return "system"
+    if session.get("user"):
+        return "user:" + session["user"]
+    if "guest_id" not in session:
+        session["guest_id"] = uuid.uuid4().hex
+    return "guest:" + session["guest_id"]
 
 DB_PATH = os.path.join(os.getcwd(), "mindmitra.db")
 
@@ -65,6 +78,12 @@ def init_db():
     """)
 
 
+    # add the owner column to older databases
+    for table in ("mood_history", "journal_entries", "user_memory", "daily_checkin"):
+        try:
+            cursor.execute("ALTER TABLE " + table + " ADD COLUMN owner TEXT")
+        except sqlite3.OperationalError:
+            pass
 
     conn.commit()
     conn.close()
@@ -76,8 +95,8 @@ def save_mood(message, emotion):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO mood_history (message, emotion) VALUES (?, ?)",
-        (message, emotion)
+        "INSERT INTO mood_history (message, emotion, owner) VALUES (?, ?, ?)",
+        (message, emotion, current_owner())
     )
 
     conn.commit()
@@ -89,8 +108,8 @@ def save_journal(entry, emotion):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO journal_entries (entry, emotion) VALUES (?, ?)",
-        (entry, emotion)
+        "INSERT INTO journal_entries (entry, emotion, owner) VALUES (?, ?, ?)",
+        (entry, emotion, current_owner())
     )
 
     conn.commit()
@@ -101,7 +120,7 @@ def get_mood_history():
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT emotion, timestamp FROM mood_history")
+    cursor.execute("SELECT emotion, timestamp FROM mood_history WHERE owner=?", (current_owner(),))
 
     data = cursor.fetchall()
 
@@ -114,7 +133,7 @@ def analyze_mood():
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT emotion FROM mood_history")
+    cursor.execute("SELECT emotion FROM mood_history WHERE owner=?", (current_owner(),))
 
     data = cursor.fetchall()
 
@@ -173,8 +192,8 @@ def save_memory(memory):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO user_memory (memory) VALUES (?)",
-        (memory,)
+        "INSERT INTO user_memory (memory, owner) VALUES (?, ?)",
+        (memory, current_owner())
     )
     conn.commit()
     conn.close()
@@ -186,7 +205,8 @@ def get_recent_memory():
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT memory FROM user_memory ORDER BY id DESC LIMIT 1"
+        "SELECT memory FROM user_memory WHERE owner=? ORDER BY id DESC LIMIT 1",
+        (current_owner(),)
     )
     result = cursor.fetchone()
 
@@ -227,7 +247,7 @@ def detect_emotion_patterns():
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT emotion FROM mood_history")
+    cursor.execute("SELECT emotion FROM mood_history WHERE owner=?", (current_owner(),))
 
     data = cursor.fetchall()
 
@@ -261,8 +281,8 @@ def save_daily_mood(mood):
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO daily_checkin (mood) VALUES (?)",
-        (mood,)
+        "INSERT INTO daily_checkin (mood, owner) VALUES (?, ?)",
+        (mood, current_owner())
     )
     conn.commit()
     conn.close()
@@ -273,8 +293,8 @@ def save_theme(theme):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO user_memory (memory) VALUES (?)",
-        (theme,)
+        "INSERT INTO user_memory (memory, owner) VALUES (?, ?)",
+        (theme, current_owner())
     )
     conn.commit()
     conn.close()    

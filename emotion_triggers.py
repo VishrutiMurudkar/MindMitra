@@ -1,4 +1,5 @@
 import sqlite3
+from database import current_owner
 from collections import Counter
 
 def detect_triggers():
@@ -6,7 +7,7 @@ def detect_triggers():
     conn = sqlite3.connect("mindmitra.db")
     cursor = conn.cursor()
 
-    cursor.execute("SELECT message, emotion FROM mood_history")
+    cursor.execute("SELECT message, emotion FROM mood_history WHERE owner=?", (current_owner(),))
     data = cursor.fetchall()
 
     conn.close()

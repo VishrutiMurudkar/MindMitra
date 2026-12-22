@@ -1,4 +1,5 @@
 import sqlite3
+from database import current_owner
 from collections import Counter
 
 def generate_user_profile():
@@ -6,7 +7,7 @@ def generate_user_profile():
     conn = sqlite3.connect("mindmitra.db")
     cursor = conn.cursor()
 
-    cursor.execute("SELECT emotion FROM mood_history")
+    cursor.execute("SELECT emotion FROM mood_history WHERE owner=?", (current_owner(),))
     data = cursor.fetchall()
 
     conn.close()
