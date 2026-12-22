@@ -46,16 +46,21 @@
             </div>
 
             <nav class="side-nav">
+                <div class="nav-group-label">Daily Care</div>
                 <button class="nav-item" onclick="showSection('chat'); closeMobileSidebar()">💬 Chat</button>
                 <button class="nav-item" onclick="showSection('checkin'); closeMobileSidebar()">📅 Daily Check-In</button>
                 <button class="nav-item" onclick="showSection('journal'); closeMobileSidebar()">📓 Journal</button>
+                <button class="nav-item" onclick="showSection('habit'); closeMobileSidebar()">🔥 Habit Builder</button>
+
+                <div class="nav-group-label">Insights</div>
                 <button class="nav-item" onclick="showSection('dashboard'); closeMobileSidebar()">🧠 AI Dashboard</button>
                 <button class="nav-item" onclick="showSection('analytics'); closeMobileSidebar()">📊 AI Analytics</button>
                 <button class="nav-item" onclick="showSection('forecast'); closeMobileSidebar()">🔮 Emotion Forecast</button>
                 <button class="nav-item" onclick="showSection('growth'); closeMobileSidebar()">🌱 Growth Dashboard</button>
-                <button class="nav-item" onclick="showSection('habit'); closeMobileSidebar()">🔥 Habit Builder</button>
-                <button class="nav-item" onclick="showSection('community'); closeMobileSidebar()">🤝 Community</button>
                 <button class="nav-item" onclick="showSection('report'); closeMobileSidebar()">📑 Wellness Report</button>
+
+                <div class="nav-group-label">People &amp; Support</div>
+                <button class="nav-item" onclick="showSection('community'); closeMobileSidebar()">🤝 Community</button>
                 <button class="nav-item" onclick="showSection('support'); closeMobileSidebar(); loadTherapists()">🆘 Support &amp; Helplines</button>
             </nav>
 
@@ -67,6 +72,10 @@
 
             <!-- CHAT -->
             <div id="chat" class="section">
+                <div class="live-status-bar">
+                    <span class="live-dot-wrap"><span class="live-dot"></span> Live · Private session</span>
+                    <span id="liveClockLabel"></span>
+                </div>
                 <div class="section-head">
                     <h2>MindMitra AI Wellness Assistant</h2>
                     <p class="muted">A calm, private space. Camera &amp; mic stay off until you click them.</p>
@@ -402,6 +411,7 @@
         }
     </script>
     <script src="/static/script.js"></script>
+    <div id="mmToast" class="mm-toast"></div>
 </body>
 
 </html>

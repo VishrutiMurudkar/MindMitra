@@ -1726,3 +1726,51 @@ function startResetTimer(seconds) {
         }
     }, 1000);
 }
+
+
+/* REAL-TIME TOAST, LIVE CLOCK, ENTER-TO-SEND & AUTO-REFRESH */
+function mmToast(msg) {
+    const t = document.getElementById("mmToast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// Replace intrusive alert() calls gently with in-page toast
+window._origAlert = window.alert;
+window.alert = function(msg) { mmToast(String(msg)); };
+
+// Real-time clock & greeting
+(function startLiveClock() {
+    const el = document.getElementById("liveClockLabel");
+    if (!el) return;
+    const tick = () => {
+        const now = new Date();
+        el.textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) +
+            " · " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    };
+    tick();
+    setInterval(tick, 30000);
+})();
+
+// Enter-to-send in Chat
+(function bindEnterToSend() {
+    const inp = document.getElementById("message");
+    if (!inp) return;
+    inp.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            if (typeof sendMessage === "function") sendMessage();
+        }
+    });
+})();
+
+// Auto-refresh Community feed every 15s while visible
+setInterval(function() {
+    const comm = document.getElementById("community");
+    if (comm && comm.style.display !== "none" && typeof loadCommunity === "function") {
+        loadCommunity();
+    }
+}, 15000);

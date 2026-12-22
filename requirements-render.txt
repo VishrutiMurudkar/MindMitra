@@ -1,0 +1,8 @@
+flask
+gunicorn
+numpy>=1.26
+pandas
+scikit-learn
+joblib
+deep-translator
+reportlab
