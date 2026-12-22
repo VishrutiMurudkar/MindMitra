@@ -19,6 +19,15 @@
 
             <h2>🧠 MindMitra</h2>
 
+            <div class="login-box" style="margin:10px 0;">
+                <input id="username" placeholder="Username" style="width:90%;margin-bottom:6px;padding:6px;">
+                <input id="password" type="password" placeholder="Password" style="width:90%;margin-bottom:6px;padding:6px;">
+                <button onclick="login()">Login</button>
+                <button onclick="signup()">Sign up</button>
+                <a href="/logout" style="display:block;margin-top:6px;font-size:13px;">Logout</a>
+                <div id="loginStatus" style="margin-top:6px;font-size:13px;"></div>
+            </div>
+
             <button onclick="showSection('chat')">💬 Chat</button>
             <button onclick="showSection('checkin')">📅 Daily Check-In</button>
             <button onclick="showSection('journal')">📓 Journal</button>
