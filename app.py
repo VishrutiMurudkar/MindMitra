@@ -195,6 +195,19 @@ def chat():
             "emotion": "neutral"
         })
 
+    # DIRECT REQUESTS (not feelings): answer them straight away
+    if "focus" in user_message_lower and "tip" in user_message_lower:
+        return jsonify({
+            "response": "Here are a few simple ways to focus 🎯 • Pick ONE task and write it down • Work for 25 minutes, then rest for 5 (the Pomodoro method) • Put your phone out of reach • Drink some water and take 3 slow breaths before you start. Want a guided breathing exercise first? Just ask.",
+            "emotion": "neutral"
+        })
+
+    if "breathing" in user_message_lower and "exercise" in user_message_lower:
+        return jsonify({
+            "response": "Let's try box breathing 🌿 • Breathe in for 4 seconds • Hold for 4 • Breathe out for 4 • Hold for 4. Repeat 4 times, slowly. You can also press the 🌬 Breathing Exercise button for a guided animation.",
+            "emotion": "neutral"
+        })
+
     # TEXT EMOTION
     try:
         text_emotion = detect_emotion(translated_message.lower())
@@ -203,6 +216,7 @@ def chat():
 
     voice_emotion = get_live("voice")
     face_emotion = get_live("face")
+    print("EMOTIONS text=%s voice=%s face=%s" % (text_emotion, voice_emotion, face_emotion))
 
     # MULTIMODAL FUSION
     emotion = fuse_emotions(
