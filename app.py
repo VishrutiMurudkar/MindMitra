@@ -1,5 +1,18 @@
-live_voice_emotion = None
-live_face_emotion = None
+import time
+from database import current_owner
+
+LIVE_EMOTIONS = {}  # owner -> {"voice": (emotion, time), "face": (emotion, time)}
+
+
+def set_live(kind, emotion):
+    LIVE_EMOTIONS.setdefault(current_owner(), {})[kind] = (emotion, time.time())
+
+
+def get_live(kind, max_age=30):
+    item = LIVE_EMOTIONS.get(current_owner(), {}).get(kind)
+    if item and item[0] and time.time() - item[1] <= max_age:
+        return item[0]
+    return None
 
 import os
 os.environ["TRANSFORMERS_NO_TF"] = "1"
@@ -93,7 +106,8 @@ from trigger_analyzer import analyze_triggers
 from daily_report import generate_daily_report
 
 app = Flask(__name__)
-app.secret_key = "mindmitra_secret"
+import secrets
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 conversation_context = []
 ai_mode = "auto"
@@ -187,8 +201,8 @@ def chat():
     except:
         text_emotion = "neutral"
 
-    voice_emotion = live_voice_emotion if live_voice_emotion else None
-    face_emotion = live_face_emotion if live_face_emotion else None
+    voice_emotion = get_live("voice")
+    face_emotion = get_live("face")
 
     # MULTIMODAL FUSION
     emotion = fuse_emotions(
@@ -477,14 +491,13 @@ def voice_emotion():
     filepath = "temp_audio.webm"
     file.save(filepath)
 
-    global live_voice_emotion
 
     try:
         emotion = detect_voice_emotion(filepath)
     except Exception as e:
         print("Voice error:", e)
         emotion = None
-    live_voice_emotion = emotion
+    set_live("voice", emotion)
 
     return jsonify({
         "emotion": emotion
@@ -567,7 +580,6 @@ FACE_TO_APP = {
 
 @app.route("/face_emotion", methods=["POST"])
 def face_emotion_route():
-    global live_face_emotion
 
     file = request.files.get("image")
     if file is None:
@@ -588,7 +600,7 @@ def face_emotion_route():
         os.remove(path)
 
     emotion = FACE_TO_APP.get(raw) if raw else None
-    live_face_emotion = emotion
+    set_live("face", emotion)
     return jsonify({"emotion": emotion})
 
 if __name__ == "__main__":

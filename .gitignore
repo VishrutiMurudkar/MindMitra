@@ -11,3 +11,4 @@ mindmitra.db
 temp_audio.*
 temp_face.jpg
 test_face.jpg
+*.bak*
