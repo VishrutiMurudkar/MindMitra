@@ -9,7 +9,7 @@ MindMitra is a multimodal AI system that analyzes emotional state using:
 
 The system provides:
 
-- AI therapist responses
+- Supportive, rule-based wellness responses
 - Coping techniques
 - Emotional analytics
 - Growth tracking
@@ -18,7 +18,7 @@ The system provides:
 # Tech Stack
 
 Backend:
-Flask, Transformers, PyTorch, TensorFlow
+Flask, scikit-learn, FER (TensorFlow), OpenCV, librosa, SQLite, Chart.js
 
 Frontend:
 HTML, CSS, JavaScript
