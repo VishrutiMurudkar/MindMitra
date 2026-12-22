@@ -134,7 +134,15 @@ ${data.technique ? `
 ${data.recovery_plan ? `
 <div class="ai-section">
 <b>🧠 Recovery Plan</b>
-<p>${data.recovery_plan}</p>
+<p>${typeof data.recovery_plan === 'string'
+    ? data.recovery_plan
+    : Array.isArray(data.recovery_plan)
+        ? data.recovery_plan.map(s => '• ' + s).join('<br>')
+        : Object.entries(data.recovery_plan).map(([k,v]) =>
+            '<b>' + k.replace(/_/g,' ').replace(/\w/g,c=>c.toUpperCase()) + ':</b> ' +
+            (Array.isArray(v) ? v.join(', ') : v)
+          ).join('<br>')
+}</p>
 </div>
 ` : ""}
 </div>
@@ -162,9 +170,13 @@ chatbox.appendChild(botMsg);
 
         let html = "<h4>" + data.therapy.title + "</h4>"
 
-        data.therapy.steps.forEach(function (step) {
-            html += "<p>• " + step + "</p>"
-        })
+        if (Array.isArray(data.therapy.steps)) {
+            data.therapy.steps.forEach(function (step) {
+                html += "<p>• " + step + "</p>"
+            })
+        } else if (typeof data.therapy === "string") {
+            html = "<p>" + data.therapy + "</p>"
+        }
 
         therapyDiv.innerHTML = html
         chatbox.appendChild(therapyDiv)
@@ -177,7 +189,7 @@ chatbox.appendChild(botMsg);
     }
 
 
-    if (data.response.includes("breathing exercise")) {
+    if (panel && data.response && data.response.includes("breathing exercise")) {
         document.getElementById("reliefPanel").style.display = "block"
     }
 
@@ -217,11 +229,11 @@ chatbox.appendChild(botMsg);
 
         musicBox.innerHTML = "<b>Music Therapy</b>"
 
-        data.music.forEach(function (link) {
+        (Array.isArray(data.music) ? data.music : []).forEach(function (link, idx) {
 
             musicBox.innerHTML += `
 <p>
-<a href="${link}" target="_blank">Play calming music</a>
+<a href="${link}" target="_blank" rel="noopener noreferrer">🎧 Calming Track ${idx + 1}</a>
 </p>
 `
 
@@ -456,10 +468,10 @@ if(emotion==="anxiety") anxiety=80;
 if(emotion==="sadness") sadness=80;
 if(emotion==="happiness") happiness=80;
 
-document.getElementById("stressBar").style.width = stress+"%";
-document.getElementById("anxietyBar").style.width = anxiety+"%";
-document.getElementById("sadnessBar").style.width = sadness+"%";
-document.getElementById("happinessBar").style.width = happiness+"%";
+["stress","anxiety","sadness","happiness"].forEach(function(k){
+    var el = document.getElementById(k + "Bar");
+    if (el) el.style.width = ({stress:stress,anxiety:anxiety,sadness:sadness,happiness:happiness}[k]) + "%";
+});
 }
 
 
@@ -1316,9 +1328,31 @@ function captureFace() {
 
 let trackingTimer = null
 
-function startEmotionTracking() {
-    if (trackingTimer) return
-    trackingTimer = setInterval(scanEmotion, 3000)
+async function startEmotionTracking() {
+    const statusEl = document.getElementById("liveEmotion");
+    const video = document.getElementById("camera");
+    if (trackingTimer) {
+        clearInterval(trackingTimer);
+        trackingTimer = null;
+        if (video && video.srcObject) {
+            video.srcObject.getTracks().forEach(t => t.stop());
+            video.srcObject = null;
+        }
+        if (statusEl) statusEl.textContent = "Live scan stopped.";
+        return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) statusEl.textContent = "Live camera not supported here—use Upload Photo instead.";
+        return;
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (video) video.srcObject = stream;
+        if (statusEl) statusEl.textContent = "Scanning every 3s... (click Start Live Scan again to stop)";
+        trackingTimer = setInterval(scanEmotion, 3000);
+    } catch (err) {
+        if (statusEl) statusEl.textContent = "Camera permission blocked—allow Camera in your browser address bar, or upload a photo instead.";
+    }
 }
 
 function scanEmotion() {
@@ -1562,4 +1596,62 @@ function loadDailyReport() {
 
         })
 
+}
+
+/* SUPPORT & HELPLINES (/therapists) */
+function loadTherapists() {
+    const box = document.getElementById("therapistsList");
+    if (!box) return;
+    box.innerHTML = "<p class='muted'>Loading support resources...</p>";
+    fetch("/therapists")
+        .then(res => res.json())
+        .then(list => {
+            if (!Array.isArray(list) || !list.length) {
+                box.innerHTML = "<p class='muted'>No resources found.</p>";
+                return;
+            }
+            box.innerHTML = list.map(item => `
+                <div class="dashboard-card">
+                    <h3 style="margin-top:0;">${item.name}</h3>
+                    <p class="muted small">${item.type || "Mental health support"}</p>
+                    <p style="font-size:15px;font-weight:700;color:var(--accent-dark);margin:8px 0;">${item.contact}</p>
+                </div>
+            `).join("");
+        })
+        .catch(() => {
+            box.innerHTML = "<p class='muted'>Could not load helplines. Tele-MANAS is always reachable at 14416.</p>";
+        });
+}
+
+/* BUILT-IN CALM AMBIENT SOUND (Web Audio API, works offline) */
+let _calmCtx = null, _calmOsc1 = null, _calmOsc2 = null, _calmGain = null, _calmPlaying = false;
+function toggleCalmAudio() {
+    const btn = document.getElementById("calmAudioBtn");
+    if (_calmPlaying) {
+        try {
+            _calmOsc1 && _calmOsc1.stop();
+            _calmOsc2 && _calmOsc2.stop();
+            _calmCtx && _calmCtx.close();
+        } catch (e) {}
+        _calmCtx = null; _calmPlaying = false;
+        if (btn) btn.textContent = "🔊 Play Calm Sound";
+        return;
+    }
+    try {
+        _calmCtx = new (window.AudioContext || window.webkitAudioContext)();
+        _calmGain = _calmCtx.createGain();
+        _calmGain.gain.value = 0.04;
+        _calmGain.connect(_calmCtx.destination);
+        _calmOsc1 = _calmCtx.createOscillator();
+        _calmOsc2 = _calmCtx.createOscillator();
+        _calmOsc1.type = "sine"; _calmOsc2.type = "sine";
+        _calmOsc1.frequency.value = 174; // warm grounding tone
+        _calmOsc2.frequency.value = 261.63;
+        _calmOsc1.connect(_calmGain); _calmOsc2.connect(_calmGain);
+        _calmOsc1.start(); _calmOsc2.start();
+        _calmPlaying = true;
+        if (btn) btn.textContent = "🔇 Stop Sound";
+    } catch (e) {
+        if (btn) btn.textContent = "Sound unavailable";
+    }
 }

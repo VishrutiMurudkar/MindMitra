@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>MindMitra</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+
+            <h2>🧠 MindMitra</h2>
+
+            <div class="login-box" style="margin:10px 0;">
+                <input id="username" placeholder="Username" style="width:90%;margin-bottom:6px;padding:6px;">
+                <input id="password" type="password" placeholder="Password" style="width:90%;margin-bottom:6px;padding:6px;">
+                <button onclick="login()">Login</button>
+                <button onclick="signup()">Sign up</button>
+                <a href="/logout" style="display:block;margin-top:6px;font-size:13px;">Logout</a>
+                <div id="loginStatus" style="margin-top:6px;font-size:13px;"></div>
+            </div>
+
+            <button onclick="showSection('chat')">💬 Chat</button>
+            <button onclick="showSection('checkin')">📅 Daily Check-In</button>
+            <button onclick="showSection('journal')">📓 Journal</button>
+            <button onclick="showSection('analytics')">📊 AI Analytics</button>
+            <button onclick="showSection('forecast')">🔮 Emotion Forecast</button>
+            <button onclick="showSection('growth')">🌱 Growth Dashboard</button>
+            <button onclick="showSection('report')">📑 Wellness Report</button>
+            <button onclick="showSection('habit')">🔥 Habit Builder</button>
+            <button onclick="showSection('dashboard')">🧠 AI Dashboard</button>
+            <button onclick="showSection('community')">🤝 Community</button>
+
+
+            <button onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+        </aside>
+
+        <main class="main-panel">
+
+            <!-- CHAT -->
+
+            <div id="chat" class="section">
+
+                <h2>MindMitra AI Wellness Assistant</h2>
+
+                <div class="ai-avatar-container">
+                    <div id="aiAvatar" class="ai-avatar-face">🙂</div>
+                    <p id="avatarMood">AI is listening</p>
+                </div>
+
+                <div class="emotion-orb-container">
+                    <div id="emotionOrb" class="emotion-orb"></div>
+                    <p id="orbEmotionLabel">AI Emotional State</p>
+                </div>
+
+                <div id="chatbox">
+                    <div class="bot-message">
+                        Hello! MindMitra here 🌿
+                        I'm here to listen and support you.
+                    </div>
+                </div>
+
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="mr">Marathi</option>
+                </select>
+
+                <div class="chat-input">
+
+                    <input id="message" placeholder="What's on your mind?" />
+
+                    <button onclick="startVoice()">🎙</button>
+                    <button onclick="recordVoiceEmotion()"> Detect Emotion</button>
+                    <button onclick="sendMessage()">Send</button>
+                    <button onclick="startBreathing()">🌿 Calm</button>
+                </div>
+
+                <input type="file" id="faceInput" accept="image/*">
+                <button onclick="detectFaceEmotion()">Detect Face Emotion</button>
+
+                <div class="face-detection">
+                
+                    <h3>Live Facial Emotion Detection</h3>
+                
+                    <video id="camera" width="320" height="240" autoplay></video>
+                
+                    <br>
+                
+                    <button onclick="startEmotionTracking()">Start AI Emotion Scan</button>
+                
+                    <canvas id="snapshot" width="320" height="240" style="display:none"></canvas>
+                
+                    <p id="liveEmotion"></p>
+                
+                </div>
+
+            </div>
+
+            <div id="reliefPanel" class="relief-panel" style="display:none">
+            
+                <h3>Quick Relief Options</h3>
+            
+                <button onclick="startBreathing()">🌬 Breathing Exercise</button>
+                <button onclick="quickReset()">⏳ 30-Second Reset</button>
+                <button onclick="playCalmVideo()">🎧 Calming Video</button>
+            </div>
+
+            
+
+<div id="dashboard" class="section" style="display:none">
+
+    <h2>AI Wellness Intelligence Dashboard</h2>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+            <h3>Emotional Radar</h3>
+            <canvas id="emotionRadar"></canvas>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Emotion Trend</h3>
+            <canvas id="emotionTrend"></canvas>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Emotional Profile</h3>
+            <div id="emotionProfile"></div>
+        </div>
+
+
+        <div class="dashboard-card">
+            <h3>Emotion Calendar</h3>
+            <div id="emotionCalendar"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Insights</h3>
+            <div id="aiInsights"></div>
+        </div>
+
+        <div class="dashboard-card">
+        
+            <h3>AI Emotional Personality Insight</h3>
+            <button onclick="loadPersonality()">Generate Insight</button>
+            <p id="personalityInsight"></p>
+        
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Emotional Risk Monitor</h3>
+            <p id="riskLevel">Analyzing...</p>
+            <button onclick="loadRisk()">Check Risk</button>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Emotional Alert</h3>
+            <p id="emotionAlert">Analyzing...</p>
+            <button onclick="loadHeatmap()">Check AI Alert</button>
+        </div>
+
+        <div class="dashboard-card">
+        
+            <h3>Emotional Growth Tracker</h3>
+            <button onclick="loadGrowthScore()">Check Growth</button>
+            <p id="growthScore"></p>
+            <p id="growthInsight"></p>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Emotion Drift Analysis</h3>
+            <canvas id="driftChart"></canvas>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Self Reflection</h3>
+            <button onclick="loadReflection()">Analyze Conversations</button>
+            <div id="reflectionResult"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Research Contribution</h3>
+            <p>MindMitra integrates multiple AI modalities for emotional analysis:</p>
+            <ul>
+                <li>Text Emotion Detection using Transformer Models</li>
+                <li>Voice Emotion Detection</li>
+                <li>Facial Emotion Recognition</li>
+                <li>Typing Stress Behavior Analysis</li>
+                <li>Emotion Drift Detection</li>
+                <li>Emotion Forecasting</li>
+                <li>Supportive Dialogue System</li>
+            </ul>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Emotional Trigger Heatmap</h3>
+            <canvas id="triggerChart"></canvas>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Emotion Journey Replay</h3>
+            <button onclick="startEmotionReplay()">Play Emotional Journey</button>
+            <div id="emotionReplay"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>AI Daily Emotional Report</h3>
+            <button onclick="loadDailyReport()">Generate Report</button>
+            <div id="dailyReport"></div>
+        </div>
+
+
+
+
+
+
+    </div>
+
+    <button onclick="loadDashboard()">Generate AI Dashboard</button>
+
+</div>
+
+            <!-- DAILY CHECKIN -->
+
+            <div id="checkin" class="section" style="display:none">
+
+                <h2>Daily Check-In</h2>
+
+                <button onclick="saveMood('happy')">😊 Happy</button>
+                <button onclick="saveMood('neutral')">😐 Neutral</button>
+                <button onclick="saveMood('sad')">😔 Sad</button>
+
+            </div>
+
+            <!-- JOURNAL -->
+
+            <div id="journal" class="section" style="display:none">
+
+                <h2>Journal</h2>
+
+                <textarea id="journalEntry"></textarea>
+
+                <button onclick="saveJournal()">Save Entry</button>
+
+                <div id="journalResponse"></div>
+
+            </div>
+
+            <!-- ANALYTICS DASHBOARD -->
+
+            <div id="analytics" class="section" style="display:none">
+
+                <h2>AI Emotional Analytics</h2>
+
+                <div class="card">
+
+                    <h3>Emotional Radar</h3>
+
+                    <button onclick="loadEmotionRadar()">Scan Emotional State</button>
+
+                    <canvas id="EmotionRadar"></canvas>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Emotion Timeline</h3>
+
+                    <button onclick="loadEmotionTimeline()">Show Timeline</button>
+
+                    <div id="emotionTimeline"></div>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>AI Insights</h3>
+
+                    <button onclick="loadAIInsights()">Generate Insights</button>
+
+                    <div id="AnalyticsInsights"></div>
+
+                </div>
+
+            </div>
+
+            <!-- FORECAST -->
+
+            <div id="forecast" class="section" style="display:none">
+
+                <h2>AI Emotion Forecast</h2>
+
+                <button onclick="loadForecast()">Predict Next Emotion</button>
+
+                <div id="forecastResult"></div>
+
+            </div>
+
+            <!-- GROWTH -->
+
+            <div id="growth" class="section" style="display:none">
+
+                <h2>Growth Dashboard</h2>
+
+                <button onclick="loadGrowth()">Show Growth</button>
+
+                <div id="growthResult"></div>
+
+            </div>
+
+            <!-- REPORT -->
+
+            <div id="report" class="section" style="display:none">
+
+                <h2>Wellness Report</h2>
+
+                <button onclick="getWellnessReport()">Generate Report</button>
+
+                <div id="reportResult"></div>
+
+                <button onclick="downloadReport()">Download Report</button>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- BREATHING MODAL -->
+
+    <div id="breathingModal" class="modal">
+
+        <div class="breathing-box">
+
+            <h2>Breathe Slowly</h2>
+
+            <div class="breathing-circle"></div>
+
+            <p>Inhale... Exhale...</p>
+
+            <button onclick="closeBreathing()">Close</button>
+
+        </div>
+
+    </div>
+
+    <div id="habit" class="section" style="display:none">
+    
+        <h2>Daily Habit Builder</h2>
+    
+        <button onclick="loadHabit()">Check Today's Habit</button>
+    
+        <div id="habitResult"></div>
+    </div>
+
+
+    <div id="community" class="section" style="display:none">
+    
+        <h2>Community Support</h2>
+        <textarea id="communityMessage" placeholder="Share a supportive thought..."></textarea>
+        <button onclick="postCommunity()">Share</button>
+        <button onclick="loadCommunity()">Refresh</button>
+        <div id="communityFeed"></div>
+    </div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>
+
+<link rel="manifest" href="/static/manifest.json">

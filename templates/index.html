@@ -1,382 +1,393 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-
-    <title>MindMitra</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMitra — AI Emotional Wellness</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+    <link rel="manifest" href="/static/manifest.json" crossorigin="use-credentials">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 </head>
 
 <body>
 
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+        <button class="icon-btn" onclick="toggleMobileSidebar()" aria-label="Menu">☰</button>
+        <span class="mobile-brand">🌿 MindMitra</span>
+        <button class="help-pill-sm" onclick="openCrisisModal()">24/7 Help</button>
+    </header>
+
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleMobileSidebar()"></div>
+
     <div class="app-container">
 
-        <aside class="sidebar">
-
-            <h2>🧠 MindMitra</h2>
-
-            <div class="login-box" style="margin:10px 0;">
-                <input id="username" placeholder="Username" style="width:90%;margin-bottom:6px;padding:6px;">
-                <input id="password" type="password" placeholder="Password" style="width:90%;margin-bottom:6px;padding:6px;">
-                <button onclick="login()">Login</button>
-                <button onclick="signup()">Sign up</button>
-                <a href="/logout" style="display:block;margin-top:6px;font-size:13px;">Logout</a>
-                <div id="loginStatus" style="margin-top:6px;font-size:13px;"></div>
+        <!-- Sidebar -->
+        <aside id="appSidebar" class="sidebar">
+            <div class="brand-row">
+                <h2>🌿 MindMitra</h2>
+                <button class="help-pill" onclick="openCrisisModal()">24/7 Help</button>
             </div>
 
-            <button onclick="showSection('chat')">💬 Chat</button>
-            <button onclick="showSection('checkin')">📅 Daily Check-In</button>
-            <button onclick="showSection('journal')">📓 Journal</button>
-            <button onclick="showSection('analytics')">📊 AI Analytics</button>
-            <button onclick="showSection('forecast')">🔮 Emotion Forecast</button>
-            <button onclick="showSection('growth')">🌱 Growth Dashboard</button>
-            <button onclick="showSection('report')">📑 Wellness Report</button>
-            <button onclick="showSection('habit')">🔥 Habit Builder</button>
-            <button onclick="showSection('dashboard')">🧠 AI Dashboard</button>
-            <button onclick="showSection('community')">🤝 Community</button>
+            <div class="login-box">
+                <input id="username" placeholder="Username" autocomplete="username">
+                <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+                <div class="auth-actions">
+                    <button onclick="login()">Login</button>
+                    <button class="btn-outline" onclick="signup()">Sign up</button>
+                </div>
+                <a href="/logout" class="logout-link">Logout</a>
+                <div id="loginStatus"></div>
+            </div>
 
+            <nav class="side-nav">
+                <button class="nav-item" onclick="showSection('chat'); closeMobileSidebar()">💬 Chat</button>
+                <button class="nav-item" onclick="showSection('checkin'); closeMobileSidebar()">📅 Daily Check-In</button>
+                <button class="nav-item" onclick="showSection('journal'); closeMobileSidebar()">📓 Journal</button>
+                <button class="nav-item" onclick="showSection('dashboard'); closeMobileSidebar()">🧠 AI Dashboard</button>
+                <button class="nav-item" onclick="showSection('analytics'); closeMobileSidebar()">📊 AI Analytics</button>
+                <button class="nav-item" onclick="showSection('forecast'); closeMobileSidebar()">🔮 Emotion Forecast</button>
+                <button class="nav-item" onclick="showSection('growth'); closeMobileSidebar()">🌱 Growth Dashboard</button>
+                <button class="nav-item" onclick="showSection('habit'); closeMobileSidebar()">🔥 Habit Builder</button>
+                <button class="nav-item" onclick="showSection('community'); closeMobileSidebar()">🤝 Community</button>
+                <button class="nav-item" onclick="showSection('report'); closeMobileSidebar()">📑 Wellness Report</button>
+                <button class="nav-item" onclick="showSection('support'); closeMobileSidebar(); loadTherapists()">🆘 Support &amp; Helplines</button>
+            </nav>
 
-            <button onclick="toggleDarkMode()">🌙 Dark Mode</button>
-
+            <button class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
         </aside>
 
+        <!-- Main Content -->
         <main class="main-panel">
 
             <!-- CHAT -->
-
             <div id="chat" class="section">
-
-                <h2>MindMitra AI Wellness Assistant</h2>
-
-                <div class="ai-avatar-container">
-                    <div id="aiAvatar" class="ai-avatar-face">🙂</div>
-                    <p id="avatarMood">AI is listening</p>
+                <div class="section-head">
+                    <h2>MindMitra AI Wellness Assistant</h2>
+                    <p class="muted">A calm, private space. Camera &amp; mic stay off until you click them.</p>
                 </div>
 
-                <div class="emotion-orb-container">
-                    <div id="emotionOrb" class="emotion-orb"></div>
-                    <p id="orbEmotionLabel">AI Emotional State</p>
-                </div>
-
-                <div id="chatbox">
-                    <div class="bot-message">
-                        Hello! MindMitra here 🌿
-                        I'm here to listen and support you.
+                <div class="status-strip">
+                    <div class="ai-avatar-container">
+                        <div id="aiAvatar" class="ai-avatar-face">🙂</div>
+                        <p id="avatarMood">AI is listening</p>
+                    </div>
+                    <div class="emotion-orb-container">
+                        <div id="emotionOrb" class="emotion-orb"></div>
+                        <p id="orbEmotionLabel">AI Emotional State</p>
                     </div>
                 </div>
 
-                <select id="language">
-                    <option value="en">English</option>
-                    <option value="hi">Hindi</option>
-                    <option value="mr">Marathi</option>
-                </select>
+                
+                <div class="card emotion-meter-card" style="margin-bottom:14px;">
+                    <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;">Live Emotion Meter</div>
+                    <div class="meter-row"><span>Stress</span><div class="meter-track"><div id="stressBar" class="meter-fill" style="width:0%;background:#C96A4B;"></div></div></div>
+                    <div class="meter-row"><span>Anxiety</span><div class="meter-track"><div id="anxietyBar" class="meter-fill" style="width:0%;background:#D49A3A;"></div></div></div>
+                    <div class="meter-row"><span>Sadness</span><div class="meter-track"><div id="sadnessBar" class="meter-fill" style="width:0%;background:#6D5F99;"></div></div></div>
+                    <div class="meter-row"><span>Happiness</span><div class="meter-track"><div id="happinessBar" class="meter-fill" style="width:0%;background:#4A7C6F;"></div></div></div>
+                </div>
+                <div id="chatbox">
+                    <div class="bot-message">
+                        Hello! MindMitra here 🌿 I'm here to listen and support you.
+                    </div>
+                </div>
+
+                <div class="chat-controls">
+                    <select id="language" aria-label="Language">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi (हिंदी)</option>
+                        <option value="mr">Marathi (मराठी)</option>
+                    </select>
+                </div>
 
                 <div class="chat-input">
-
                     <input id="message" placeholder="What's on your mind?" />
-
-                    <button onclick="startVoice()">🎙</button>
-                    <button onclick="recordVoiceEmotion()"> Detect Emotion</button>
-                    <button onclick="sendMessage()">Send</button>
-                    <button onclick="startBreathing()">🌿 Calm</button>
+                    <button onclick="startVoice()" title="Voice typing">🎙</button>
+                    <button class="btn-soft" onclick="recordVoiceEmotion()">Detect Emotion</button>
+                    <button class="btn-primary" onclick="sendMessage()">Send</button>
+                    <button class="btn-soft" onclick="startBreathing()">🌿 Calm</button>
                 </div>
 
-                <input type="file" id="faceInput" accept="image/*">
-                <button onclick="detectFaceEmotion()">Detect Face Emotion</button>
-
-                <div class="face-detection">
-                
-                    <h3>Live Facial Emotion Detection</h3>
-                
-                    <video id="camera" width="320" height="240" autoplay></video>
-                
-                    <br>
-                
-                    <button onclick="startEmotionTracking()">Start AI Emotion Scan</button>
-                
+                <div class="card face-detection">
+                    <h3>Facial Emotion Scan <span class="badge">Optional</span></h3>
+                    <p class="muted small">Upload a photo or use live camera — processed only when you trigger it.</p>
+                    <div class="row-wrap">
+                        <input type="file" id="faceInput" accept="image/*">
+                        <button class="btn-soft" onclick="detectFaceEmotion()">Detect Face Emotion</button>
+                        <button class="btn-outline" onclick="startEmotionTracking()">Start Live Scan</button>
+                    </div>
+                    <video id="camera" width="320" height="240" autoplay playsinline></video>
                     <canvas id="snapshot" width="320" height="240" style="display:none"></canvas>
-                
                     <p id="liveEmotion"></p>
-                
+                </div>
+            </div>
+
+            <!-- QUICK RELIEF -->
+            <div id="reliefPanel" class="card relief-panel" style="display:none">
+                <h3>Quick Relief Options</h3>
+                <div class="row-wrap">
+                    <button class="btn-primary" onclick="startBreathing()">🌬 Breathing Exercise</button>
+                    <button class="btn-soft" onclick="quickReset()">⏳ 30-Second Reset</button>
+                    <button class="btn-outline" onclick="playCalmVideo()">🎧 Calming Video</button>
                 </div>
 
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+                    <div style="font-size:13px;font-weight:600;margin-bottom:8px;">5-4-3-2-1 Quick Grounding</div>
+                    <div style="display:grid;gap:6px;">
+                        <input class="ground-input" placeholder="5 things you can see around you...">
+                        <input class="ground-input" placeholder="4 things you can feel (chair, fabric, air)...">
+                        <input class="ground-input" placeholder="3 things you can hear...">
+                        <input class="ground-input" placeholder="2 things you can smell...">
+                        <input class="ground-input" placeholder="1 thing you taste (or take a sip of water)...">
+                    </div>
+                </div>
             </div>
 
-            <div id="reliefPanel" class="relief-panel" style="display:none">
-            
-                <h3>Quick Relief Options</h3>
-            
-                <button onclick="startBreathing()">🌬 Breathing Exercise</button>
-                <button onclick="quickReset()">⏳ 30-Second Reset</button>
-                <button onclick="playCalmVideo()">🎧 Calming Video</button>
+            <!-- AI DASHBOARD -->
+            <div id="dashboard" class="section" style="display:none">
+                <div class="section-head-row">
+                    <div>
+                        <h2>AI Wellness Intelligence Dashboard</h2>
+                        <p class="muted">Patterns, drift, triggers, and personalized reflections.</p>
+                    </div>
+                    <button class="btn-primary" onclick="loadDashboard()">Generate AI Dashboard</button>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Emotional Radar</h3>
+                        <div class="chart-wrap"><canvas id="emotionRadar"></canvas></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Emotion Trend</h3>
+                        <div class="chart-wrap"><canvas id="emotionTrend"></canvas></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Emotional Profile</h3>
+                        <div id="emotionProfile"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Emotion Calendar</h3>
+                        <div id="emotionCalendar"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Insights</h3>
+                        <div id="aiInsights"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Emotional Personality Insight</h3>
+                        <button class="btn-soft" onclick="loadPersonality()">Generate Insight</button>
+                        <p id="personalityInsight"></p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Emotional Risk Monitor</h3>
+                        <p id="riskLevel">Analyzing...</p>
+                        <button class="btn-soft" onclick="loadRisk()">Check Risk</button>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Emotional Alert</h3>
+                        <p id="emotionAlert">Analyzing...</p>
+                        <button class="btn-soft" onclick="loadHeatmap()">Check AI Alert</button>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Emotional Growth Tracker</h3>
+                        <button class="btn-soft" onclick="loadGrowthScore()">Check Growth</button>
+                        <p id="growthScore"></p>
+                        <p id="growthInsight"></p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Emotion Drift Analysis</h3>
+                        <div class="chart-wrap"><canvas id="driftChart"></canvas></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Self Reflection</h3>
+                        <button class="btn-soft" onclick="loadReflection()">Analyze Conversations</button>
+                        <div id="reflectionResult"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Emotional Trigger Heatmap</h3>
+                        <div class="chart-wrap"><canvas id="triggerChart"></canvas></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Emotion Journey Replay</h3>
+                        <button class="btn-soft" onclick="startEmotionReplay()">Play Emotional Journey</button>
+                        <div id="emotionReplay"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Daily Emotional Report</h3>
+                        <button class="btn-soft" onclick="loadDailyReport()">Generate Report</button>
+                        <div id="dailyReport"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>AI Research Contribution</h3>
+                        <p class="muted small">MindMitra integrates multiple AI modalities:</p>
+                        <ul class="clean-list">
+                            <li>Text Emotion Detection</li>
+                            <li>Voice Emotion Detection</li>
+                            <li>Facial Emotion Recognition</li>
+                            <li>Typing Stress Behavior Analysis</li>
+                            <li>Emotion Drift &amp; Forecasting</li>
+                            <li>Supportive Dialogue System</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-
-            
-
-<div id="dashboard" class="section" style="display:none">
-
-    <h2>AI Wellness Intelligence Dashboard</h2>
-
-    <div class="dashboard-grid">
-
-        <div class="dashboard-card">
-            <h3>Emotional Radar</h3>
-            <canvas id="emotionRadar"></canvas>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>Emotion Trend</h3>
-            <canvas id="emotionTrend"></canvas>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Emotional Profile</h3>
-            <div id="emotionProfile"></div>
-        </div>
-
-
-        <div class="dashboard-card">
-            <h3>Emotion Calendar</h3>
-            <div id="emotionCalendar"></div>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Insights</h3>
-            <div id="aiInsights"></div>
-        </div>
-
-        <div class="dashboard-card">
-        
-            <h3>AI Emotional Personality Insight</h3>
-            <button onclick="loadPersonality()">Generate Insight</button>
-            <p id="personalityInsight"></p>
-        
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Emotional Risk Monitor</h3>
-            <p id="riskLevel">Analyzing...</p>
-            <button onclick="loadRisk()">Check Risk</button>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Emotional Alert</h3>
-            <p id="emotionAlert">Analyzing...</p>
-            <button onclick="loadHeatmap()">Check AI Alert</button>
-        </div>
-
-        <div class="dashboard-card">
-        
-            <h3>Emotional Growth Tracker</h3>
-            <button onclick="loadGrowthScore()">Check Growth</button>
-            <p id="growthScore"></p>
-            <p id="growthInsight"></p>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>Emotion Drift Analysis</h3>
-            <canvas id="driftChart"></canvas>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Self Reflection</h3>
-            <button onclick="loadReflection()">Analyze Conversations</button>
-            <div id="reflectionResult"></div>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Research Contribution</h3>
-            <p>MindMitra integrates multiple AI modalities for emotional analysis:</p>
-            <ul>
-                <li>Text Emotion Detection using Transformer Models</li>
-                <li>Voice Emotion Detection</li>
-                <li>Facial Emotion Recognition</li>
-                <li>Typing Stress Behavior Analysis</li>
-                <li>Emotion Drift Detection</li>
-                <li>Emotion Forecasting</li>
-                <li>Supportive Dialogue System</li>
-            </ul>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>Emotional Trigger Heatmap</h3>
-            <canvas id="triggerChart"></canvas>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>Emotion Journey Replay</h3>
-            <button onclick="startEmotionReplay()">Play Emotional Journey</button>
-            <div id="emotionReplay"></div>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>AI Daily Emotional Report</h3>
-            <button onclick="loadDailyReport()">Generate Report</button>
-            <div id="dailyReport"></div>
-        </div>
-
-
-
-
-
-
-    </div>
-
-    <button onclick="loadDashboard()">Generate AI Dashboard</button>
-
-</div>
 
             <!-- DAILY CHECKIN -->
-
-            <div id="checkin" class="section" style="display:none">
-
+            <div id="checkin" class="section card" style="display:none">
                 <h2>Daily Check-In</h2>
-
-                <button onclick="saveMood('happy')">😊 Happy</button>
-                <button onclick="saveMood('neutral')">😐 Neutral</button>
-                <button onclick="saveMood('sad')">😔 Sad</button>
-
+                <p class="muted">A quick 5-second pause helps track your weekly rhythm.</p>
+                <div class="mood-grid">
+                    <button class="mood-tile" onclick="saveMood('happy')"><span>😊</span><strong>Happy</strong></button>
+                    <button class="mood-tile" onclick="saveMood('neutral')"><span>😐</span><strong>Neutral</strong></button>
+                    <button class="mood-tile" onclick="saveMood('sad')"><span>😔</span><strong>Sad</strong></button>
+                </div>
             </div>
 
             <!-- JOURNAL -->
-
-            <div id="journal" class="section" style="display:none">
-
-                <h2>Journal</h2>
-
-                <textarea id="journalEntry"></textarea>
-
-                <button onclick="saveJournal()">Save Entry</button>
-
+            <div id="journal" class="section card" style="display:none">
+                <h2>Private Journal</h2>
+                <p class="muted">Write freely—no judgment, no perfection needed.</p>
+                <textarea id="journalEntry" rows="6" placeholder="What's taking up space in your mind today?"></textarea>
+                <button class="btn-primary" onclick="saveJournal()">Save Entry</button>
                 <div id="journalResponse"></div>
-
             </div>
 
-            <!-- ANALYTICS DASHBOARD -->
-
+            <!-- ANALYTICS -->
             <div id="analytics" class="section" style="display:none">
-
                 <h2>AI Emotional Analytics</h2>
-
-                <div class="card">
-
-                    <h3>Emotional Radar</h3>
-
-                    <button onclick="loadEmotionRadar()">Scan Emotional State</button>
-
-                    <canvas id="EmotionRadar"></canvas>
-
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3>Emotional Radar</h3>
+                        <button class="btn-soft" onclick="loadEmotionRadar()">Scan Emotional State</button>
+                        <div class="chart-wrap"><canvas id="EmotionRadar"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3>Emotion Timeline</h3>
+                        <button class="btn-soft" onclick="loadEmotionTimeline()">Show Timeline</button>
+                        <div id="emotionTimeline"></div>
+                    </div>
+                    <div class="card">
+                        <h3>AI Insights</h3>
+                        <button class="btn-soft" onclick="loadAIInsights()">Generate Insights</button>
+                        <div id="AnalyticsInsights"></div>
+                    </div>
                 </div>
-
-                <div class="card">
-
-                    <h3>Emotion Timeline</h3>
-
-                    <button onclick="loadEmotionTimeline()">Show Timeline</button>
-
-                    <div id="emotionTimeline"></div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>AI Insights</h3>
-
-                    <button onclick="loadAIInsights()">Generate Insights</button>
-
-                    <div id="AnalyticsInsights"></div>
-
-                </div>
-
             </div>
 
             <!-- FORECAST -->
-
-            <div id="forecast" class="section" style="display:none">
-
+            <div id="forecast" class="section card" style="display:none">
                 <h2>AI Emotion Forecast</h2>
-
-                <button onclick="loadForecast()">Predict Next Emotion</button>
-
+                <p class="muted">See your likely emotional direction based on recent check-ins.</p>
+                <button class="btn-primary" onclick="loadForecast()">Predict Next Emotion</button>
                 <div id="forecastResult"></div>
-
             </div>
 
             <!-- GROWTH -->
-
-            <div id="growth" class="section" style="display:none">
-
+            <div id="growth" class="section card" style="display:none">
                 <h2>Growth Dashboard</h2>
-
-                <button onclick="loadGrowth()">Show Growth</button>
-
+                <button class="btn-primary" onclick="loadGrowth()">Show Growth</button>
                 <div id="growthResult"></div>
+            </div>
 
+            <!-- HABIT BUILDER (now properly inside main!) -->
+            <div id="habit" class="section card" style="display:none">
+                <h2>Daily Habit Builder</h2>
+                <p class="muted">Small consistent anchors build lasting resilience.</p>
+                <button class="btn-primary" onclick="loadHabit()">Check Today's Habit</button>
+                <div id="habitResult"></div>
+            </div>
+
+            <!-- COMMUNITY (now properly inside main!) -->
+            <div id="community" class="section card" style="display:none">
+                <h2>Community Support</h2>
+                <p class="muted">Share a supportive thought gently. Avoid judgment or unsolicited advice.</p>
+                <textarea id="communityMessage" rows="3" placeholder="Share a supportive thought..."></textarea>
+                <div class="row-wrap">
+                    <button class="btn-primary" onclick="postCommunity()">Share</button>
+                    <button class="btn-outline" onclick="loadCommunity()">Refresh</button>
+                </div>
+                <div id="communityFeed"><p class="muted small" style="margin-top:10px;">No posts yet? Be the first to share a warm note or click Refresh.</p></div>
+            </div>
+
+            <!-- SUPPORT & HELPLINES (wired to /therapists) -->
+            <div id="support" class="section card" style="display:none">
+                <div class="section-head-row">
+                    <div>
+                        <h2>Support &amp; Helplines</h2>
+                        <p class="muted">Free, confidential mental health resources in India.</p>
+                    </div>
+                    <button class="btn-soft" onclick="loadTherapists()">Refresh List</button>
+                </div>
+                <div id="therapistsList" class="dashboard-grid"></div>
             </div>
 
             <!-- REPORT -->
-
-            <div id="report" class="section" style="display:none">
-
+            <div id="report" class="section card" style="display:none">
                 <h2>Wellness Report</h2>
-
-                <button onclick="getWellnessReport()">Generate Report</button>
-
+                <div class="row-wrap">
+                    <button class="btn-primary" onclick="getWellnessReport()">Generate Report</button>
+                    <button class="btn-outline" onclick="downloadReport()">Download PDF Report</button>
+                </div>
                 <div id="reportResult"></div>
-
-                <button onclick="downloadReport()">Download Report</button>
-
             </div>
 
         </main>
-
     </div>
 
     <!-- BREATHING MODAL -->
-
     <div id="breathingModal" class="modal">
-
         <div class="breathing-box">
-
             <h2>Breathe Slowly</h2>
-
             <div class="breathing-circle"></div>
-
-            <p>Inhale... Exhale...</p>
-
-            <button onclick="closeBreathing()">Close</button>
-
+            <p class="muted">Inhale... Hold... Exhale...</p>
+            <div class="row-wrap" style="justify-content:center;margin-top:8px;"><button id="calmAudioBtn" class="btn-soft" onclick="toggleCalmAudio()">🔊 Play Calm Sound</button><button class="btn-primary" onclick="closeBreathing()">Close</button></div>
         </div>
-
     </div>
 
-    <div id="habit" class="section" style="display:none">
-    
-        <h2>Daily Habit Builder</h2>
-    
-        <button onclick="loadHabit()">Check Today's Habit</button>
-    
-        <div id="habitResult"></div>
+    <!-- 24/7 CRISIS HELP MODAL -->
+    <div id="crisisModal" class="modal">
+        <div class="breathing-box crisis-box">
+            <h2>You don't have to face this alone</h2>
+            <p class="muted small">Free, confidential 24/7 support in India</p>
+            <a class="helpline-item helpline-primary" href="tel:14416">
+                <span><strong>Tele-MANAS</strong><br><small>Govt. of India · 20+ languages</small></span>
+                <strong>14416</strong>
+            </a>
+            <a class="helpline-item" href="tel:+919820466726">
+                <span><strong>Aasra Crisis Helpline</strong><br><small>24/7 confidential volunteers</small></span>
+                <strong>9820466726</strong>
+            </a>
+            <a class="helpline-item" href="tel:14490">
+                <span><strong>NCW 24x7 Helpline</strong><br><small>Free emotional support for women</small></span>
+                <strong>14490</strong>
+            </a>
+            <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="closeCrisisModal()">Close</button>
+        </div>
     </div>
 
-
-    <div id="community" class="section" style="display:none">
-    
-        <h2>Community Support</h2>
-        <textarea id="communityMessage" placeholder="Share a supportive thought..."></textarea>
-        <button onclick="postCommunity()">Share</button>
-        <button onclick="loadCommunity()">Refresh</button>
-        <div id="communityFeed"></div>
-    </div>
-
+    <script>
+        function toggleMobileSidebar() {
+            document.getElementById('appSidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+        function closeMobileSidebar() {
+            document.getElementById('appSidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+        }
+        function openCrisisModal() {
+            document.getElementById('crisisModal').style.display = 'flex';
+        }
+        function closeCrisisModal() {
+            document.getElementById('crisisModal').style.display = 'none';
+        }
+    </script>
     <script src="/static/script.js"></script>
-
 </body>
 
 </html>
-
-<link rel="manifest" href="/static/manifest.json">
