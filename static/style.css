@@ -531,3 +531,7 @@ button, .btn-primary { background: var(--accent); color: #fff; }
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+.more-tools { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.more-tools summary::-webkit-details-marker { display: none; }
+.more-tools[open] summary { color: var(--accent-dark); }

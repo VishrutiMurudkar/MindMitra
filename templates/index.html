@@ -46,22 +46,22 @@
             </div>
 
             <nav class="side-nav">
-                <div class="nav-group-label">Daily Care</div>
+                <div class="nav-group-label">Core Care</div>
                 <button class="nav-item" onclick="showSection('chat'); closeMobileSidebar()">💬 Chat</button>
                 <button class="nav-item" onclick="showSection('checkin'); closeMobileSidebar()">📅 Daily Check-In</button>
                 <button class="nav-item" onclick="showSection('journal'); closeMobileSidebar()">📓 Journal</button>
-                <button class="nav-item" onclick="showSection('habit'); closeMobileSidebar()">🔥 Habit Builder</button>
-
-                <div class="nav-group-label">Insights</div>
                 <button class="nav-item" onclick="showSection('dashboard'); closeMobileSidebar()">🧠 AI Dashboard</button>
-                <button class="nav-item" onclick="showSection('analytics'); closeMobileSidebar()">📊 AI Analytics</button>
-                <button class="nav-item" onclick="showSection('forecast'); closeMobileSidebar()">🔮 Emotion Forecast</button>
-                <button class="nav-item" onclick="showSection('growth'); closeMobileSidebar()">🌱 Growth Dashboard</button>
-                <button class="nav-item" onclick="showSection('report'); closeMobileSidebar()">📑 Wellness Report</button>
-
-                <div class="nav-group-label">People &amp; Support</div>
                 <button class="nav-item" onclick="showSection('community'); closeMobileSidebar()">🤝 Community</button>
                 <button class="nav-item" onclick="showSection('support'); closeMobileSidebar(); loadTherapists()">🆘 Support &amp; Helplines</button>
+
+                <details class="more-tools">
+                    <summary class="nav-group-label" style="cursor:pointer;list-style:none;">▸ More Tools &amp; Reports</summary>
+                    <button class="nav-item" onclick="showSection('habit'); closeMobileSidebar()">🔥 Habit Builder</button>
+                    <button class="nav-item" onclick="showSection('analytics'); closeMobileSidebar()">📊 AI Analytics</button>
+                    <button class="nav-item" onclick="showSection('forecast'); closeMobileSidebar()">🔮 Emotion Forecast</button>
+                    <button class="nav-item" onclick="showSection('growth'); closeMobileSidebar()">🌱 Growth Dashboard</button>
+                    <button class="nav-item" onclick="showSection('report'); closeMobileSidebar()">📑 Wellness Report</button>
+                </details>
             </nav>
 
             <p class="muted" style="font-size:11px;text-align:center;line-height:1.4;">Wellness companion only · Preview data may reset on server restart.</p>
