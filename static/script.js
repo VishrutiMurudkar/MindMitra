@@ -1655,3 +1655,74 @@ function toggleCalmAudio() {
         if (btn) btn.textContent = "Sound unavailable";
     }
 }
+
+
+/* QUICK-START CHIPS & SHAREABLE CALM CARD */
+function quickStartChat(text) {
+    const inp = document.getElementById("message");
+    if (!inp) return;
+    inp.value = text;
+    if (typeof sendMessage === "function") sendMessage();
+}
+
+function copyCalmCard() {
+    const msg = "Pause for 60 seconds: inhale 4s, hold 4s, exhale 4s, hold 4s. You don't have to carry everything at once. 🌿 — Shared via MindMitra";
+    const done = () => {
+        const pill = document.getElementById("typingSignalPill");
+        if (pill) {
+            const old = pill.textContent;
+            pill.textContent = "💌 Calm Card copied — paste on WhatsApp to share!";
+            setTimeout(() => { pill.textContent = old; }, 2800);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(done).catch(done);
+    } else {
+        const ta = document.createElement("textarea");
+        ta.value = msg; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        ta.remove(); done();
+    }
+}
+
+/* LIVE TYPING SIGNAL PILL */
+(function initTypingPill() {
+    const inp = document.getElementById("message");
+    const pill = document.getElementById("typingSignalPill");
+    if (!inp || !pill) return;
+    let start = null, keys = 0, bs = 0;
+    inp.addEventListener("keydown", function (e) {
+        if (!start) start = Date.now();
+        keys++;
+        if (e.key === "Backspace") bs++;
+        const mins = Math.max(0.05, (Date.now() - start) / 60000);
+        const cpm = Math.round(keys / mins);
+        const pct = Math.round((bs / Math.max(1, keys)) * 100);
+        const state = pct >= 18 || cpm > 320 ? "slightly rushed" : "steady";
+        pill.textContent = `⌨️ Typing signal: ${state} · ${cpm} cpm · ${pct}% corrections`;
+    });
+    inp.addEventListener("blur", function () {
+        if (!inp.value.trim()) {
+            start = null; keys = 0; bs = 0;
+            pill.textContent = "⌨️ Typing signal: waiting quietly...";
+        }
+    });
+})();
+
+/* BREATHING RESET TIMER */
+let _rtInt = null, _rtSec = 60;
+function startResetTimer(seconds) {
+    clearInterval(_rtInt);
+    _rtSec = seconds;
+    const disp = document.getElementById("resetTimerDisplay");
+    const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    if (disp) disp.textContent = fmt(_rtSec);
+    _rtInt = setInterval(() => {
+        _rtSec--;
+        if (disp) disp.textContent = fmt(Math.max(0, _rtSec));
+        if (_rtSec <= 0) {
+            clearInterval(_rtInt);
+            if (disp) disp.textContent = "Done — great pause 🌿";
+        }
+    }, 1000);
+}

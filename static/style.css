@@ -447,3 +447,34 @@ button, .btn-primary { background: var(--accent); color: #fff; }
     padding: 12px 14px;
     margin-top: 10px;
 }
+
+.quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.chip-btn {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+.chip-btn:hover { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
+.chip-share { background: var(--terra-soft); color: var(--terra); border-color: rgba(201, 106, 75, 0.25); }
+.typing-pill {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-left: 4px;
+}
+.timer-row { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.timer-display {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin: 8px 0 4px;
+    font-variant-numeric: tabular-nums;
+}

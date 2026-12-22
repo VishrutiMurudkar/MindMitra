@@ -105,6 +105,14 @@
                     </select>
                 </div>
 
+                                <div class="quick-chips">
+                    <button type="button" class="chip-btn" onclick="quickStartChat('I feel stressed about my exams')">📚 Exam stress</button>
+                    <button type="button" class="chip-btn" onclick="quickStartChat('I cannot sleep and my mind is racing')">🌙 Can't sleep</button>
+                    <button type="button" class="chip-btn" onclick="quickStartChat('I feel overwhelmed right now')">🌊 Overwhelmed</button>
+                    <button type="button" class="chip-btn" onclick="quickStartChat('Give me focus tips for studying')">🎯 Need focus</button>
+                    <button type="button" class="chip-btn chip-share" onclick="copyCalmCard()">💌 Share Calm Card</button>
+                </div>
+                <div class="typing-pill" id="typingSignalPill">⌨️ Typing signal: waiting quietly...</div>
                 <div class="chat-input">
                     <input id="message" placeholder="What's on your mind?" />
                     <button onclick="startVoice()" title="Voice typing">🎙</button>
@@ -346,6 +354,12 @@
             <h2>Breathe Slowly</h2>
             <div class="breathing-circle"></div>
             <p class="muted">Inhale... Hold... Exhale...</p>
+                        <div class="timer-row">
+                <button type="button" class="btn-soft" onclick="startResetTimer(60)">1 min</button>
+                <button type="button" class="btn-soft" onclick="startResetTimer(120)">2 min</button>
+                <button type="button" class="btn-soft" onclick="startResetTimer(300)">5 min</button>
+            </div>
+            <div id="resetTimerDisplay" class="timer-display">01:00</div>
             <div class="row-wrap" style="justify-content:center;margin-top:8px;"><button id="calmAudioBtn" class="btn-soft" onclick="toggleCalmAudio()">🔊 Play Calm Sound</button><button class="btn-primary" onclick="closeBreathing()">Close</button></div>
         </div>
     </div>
