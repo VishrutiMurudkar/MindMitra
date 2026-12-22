@@ -14,7 +14,8 @@ def current_owner():
         session["guest_id"] = uuid.uuid4().hex
     return "guest:" + session["guest_id"]
 
-DB_PATH = os.path.join(os.getcwd(), "mindmitra.db")
+DB_PATH = os.environ.get("MINDMITRA_DB_PATH", os.path.join(os.getcwd(), "mindmitra.db"))
+os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
 
 
 def get_connection():
@@ -22,7 +23,7 @@ def get_connection():
 
 def init_db():
 
-    conn = sqlite3.connect("mindmitra.db")
+    conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
