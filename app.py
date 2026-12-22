@@ -263,42 +263,20 @@ def chat():
 
     followup = therapist_followup(emotion)
 
-    # BUILD RESPONSE
-    sections = []
-
-    sections.append(get_personality_response(emotion, ai_mode))
-
-    sections.append(therapist_response(emotion))
-
-    sections.append(f"Current emotional trend: {state}")
-
+    # BUILD RESPONSE (Warm, natural reply first; technical signals separated into ai_context)
+    reply_parts = [get_personality_response(emotion, ai_mode)]
     if burnout:
-        sections.append("You may be experiencing signs of burnout.")
+        reply_parts.append("It also sounds like you might be carrying signs of burnout—be extra gentle with your pace.")
+    if followup:
+        reply_parts.append(followup)
+    response = " ".join(p for p in reply_parts if p and str(p).strip())
 
-    if memory:
-        sections.append("Earlier you mentioned something similar.")
-
-    if memory_insight:
-        sections.append(memory_insight)
-
-    if pattern:
-        sections.append(pattern)
-
-    if insight:
-        sections.append(insight)
-
-    if prediction:
-        sections.append(prediction)
-
-    if trend:
-        sections.append(trend)
-
-    if intervention:
-        sections.append(intervention)
-
-    sections.append(followup)
-
-    response = "\n\n".join(sections)
+    # Collect helpful analytics separately (skip empty / "insufficient data" noise)
+    raw_signals = [memory_insight, pattern, insight, prediction, trend, intervention]
+    ai_context = [
+        s for s in raw_signals
+        if s and str(s).strip() and "insufficient data" not in str(s).lower()
+    ]
 
     response = translate_text(response, language)
 
@@ -313,6 +291,7 @@ def chat():
     return jsonify({
         "response": response,
         "emotion": emotion,
+        "ai_context": ai_context,
         "recommendations": recommendations,
         "micro_solutions": solutions,
         "recovery_plan": recovery_plan,
@@ -542,10 +521,19 @@ def emotional_risk():
 @app.route("/community_post", methods=["POST"])
 
 def community_post():
-
-    message = request.json["message"]
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"message": "Please write a supportive message first."}), 400
+    if len(message) > 500:
+        return jsonify({"message": "Please keep posts under 500 characters."}), 400
+    if detect_crisis(message):
+        return jsonify({
+            "message": "We care about you—your message wasn't posted publicly so you stay safe. Please call Tele-MANAS (14416 / 1-800-891-4416, 24/7 toll-free), Kiran (1800-599-0019), or AASRA (9820466726).",
+            "crisis": True
+        }), 200
     add_community_post(message)
-    return jsonify({"message":"Post shared"})
+    return jsonify({"message": "Post shared warmly."})
 
 
 @app.route("/community_feed")
