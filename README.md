@@ -1,36 +1,24 @@
-# MindMitra – AI Emotional Wellness Assistant
+# MindMitra — AI Emotional Wellness Assistant
 
-MindMitra is a multimodal AI system that analyzes emotional state using:
+MindMitra is a responsive, privacy-first multimodal emotional wellness web app built with Flask and vanilla HTML/CSS/JavaScript.
 
-- Text emotion detection
-- Voice emotion detection
-- Facial emotion recognition
-- Typing stress behavior
+## Features
+- **Multimodal Emotion Analysis:** Text emotion detection (scikit-learn), voice emotion detection (librosa), facial emotion recognition (FER / OpenCV), and live typing stress behavior.
+- **Instant Calm & Grounding:** Guided breathing modal with offline Web Audio ambient sound, reset timer (1m / 2m / 5m), and a 5-4-3-2-1 sensory grounding tool.
+- **Emotional Analytics & Growth:** Live Emotion Meter, mood trend charts (Chart.js), drift analysis, trigger heatmap, forecasting, self-reflection, and downloadable PDF reports.
+- **Supportive Community & Safety:** Peer check-in feed, daily habit builder, music therapy across every emotion, situational quick-start chips, shareable Calm Cards, and a dedicated **Support & Helplines** tab (Tele-MANAS 14416, Kiran, AASRA, iCALL).
+- **Multilingual & Mobile-First:** Supports English, Hindi, and Marathi with responsive mobile slide-out navigation and Dark Mode.
 
-The system provides:
+## Tech Stack
+- **Backend:** Python, Flask, Gunicorn, SQLite
+- **AI / ML:** scikit-learn, FER (TensorFlow), OpenCV, librosa, deep-translator
+- **Frontend:** HTML, CSS, JavaScript, Chart.js
 
-- Supportive, rule-based wellness responses
-- Coping techniques
-- Emotional analytics
-- Growth tracking
-- Music therapy recommendations
+## Run Locally
+    pip install -r requirements.txt
+    python app.py
 
-# Tech Stack
+## Production
+    gunicorn app:app
 
-Backend:
-Flask, scikit-learn, FER (TensorFlow), OpenCV, librosa, SQLite, Chart.js
-
-Frontend:
-HTML, CSS, JavaScript
-
-Database:
-SQLite
-
-# Deployment
-
-Run locally:
-
-python app.py
-Production server:
-
-gunicorn app:app
+> **Note:** MindMitra is a wellness companion and not a substitute for professional medical diagnosis or emergency care. In India, call **Tele-MANAS at 14416** or **1-800-891-4416** (24/7, toll-free).
