@@ -138,31 +138,34 @@ def analyze_mood():
 
     return summary, most_common
 
-def create_user(username, password):
+from werkzeug.security import generate_password_hash, check_password_hash
 
+
+def create_user(username, password):
     conn = get_connection()
     cursor = conn.cursor()
-
+    cursor.execute("SELECT 1 FROM users WHERE username=?", (username,))
+    if cursor.fetchone():
+        conn.close()
+        return False
     cursor.execute(
         "INSERT INTO users (username, password) VALUES (?, ?)",
-        (username, password)
+        (username, generate_password_hash(password))
     )
     conn.commit()
     conn.close()
+    return True
 
 
 def check_user(username, password):
-
     conn = get_connection()
     cursor = conn.cursor()
-
-    cursor.execute(
-        "SELECT * FROM users WHERE username=? AND password=?",
-        (username, password)
-    )
-    user = cursor.fetchone()
+    cursor.execute("SELECT password FROM users WHERE username=?", (username,))
+    row = cursor.fetchone()
     conn.close()
-    return user
+    if row and check_password_hash(row[0], password):
+        return row
+    return None
 
 def save_memory(memory):
 

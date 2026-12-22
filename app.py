@@ -110,7 +110,8 @@ def home():
 def signup():
     username = request.json["username"]
     password = request.json["password"]
-    create_user(username, password)
+    if not create_user(username, password):
+        return jsonify({"message": "Username already taken"})
     return jsonify({"message": "Account created successfully"})
 
 @app.route("/login", methods=["POST"])
