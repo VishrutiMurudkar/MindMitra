@@ -53,6 +53,8 @@
                 <button class="nav-item" onclick="showSection('dashboard'); closeMobileSidebar()">🧠 AI Dashboard</button>
                 <button class="nav-item" onclick="showSection('community'); closeMobileSidebar()">🤝 Community</button>
                 <button class="nav-item" onclick="showSection('support'); closeMobileSidebar(); loadTherapists()">🆘 Support &amp; Helplines</button>
+                <button class="nav-item" onclick="showSection('about'); closeMobileSidebar(); loadModelInfo()">ℹ️ About &amp; Privacy</button>
+                <button id="installAppBtn" class="nav-item" style="display:none;color:var(--accent-dark);font-weight:600;" onclick="installMindMitra()">📲 Install App</button>
 
                 <details class="more-tools">
                     <summary class="nav-group-label" style="cursor:pointer;list-style:none;">▸ More Tools &amp; Reports</summary>
@@ -260,6 +262,10 @@
             <div id="checkin" class="section card" style="display:none">
                 <h2>Daily Check-In</h2>
                 <p class="muted">A quick 5-second pause helps track your weekly rhythm.</p>
+                <div class="row-wrap" style="margin-top:12px;margin-bottom:4px;">
+                    <input type="time" id="reminderTime" value="21:00" style="padding:7px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:12px;">
+                    <button type="button" class="btn-soft" onclick="setDailyReminder()">🔔 Set Daily Check-in Reminder</button>
+                </div>
                 <div class="mood-grid">
                     <button class="mood-tile" onclick="saveMood('happy')"><span>😊</span><strong>Happy</strong></button>
                     <button class="mood-tile" onclick="saveMood('neutral')"><span>😐</span><strong>Neutral</strong></button>
@@ -343,6 +349,26 @@
                     <button class="btn-soft" onclick="loadTherapists()">Refresh List</button>
                 </div>
                 <div id="therapistsList" class="dashboard-grid"></div>
+            </div>
+
+            <!-- ABOUT & PRIVACY -->
+            <div id="about" class="section card" style="display:none">
+                <h2>About MindMitra &amp; Privacy</h2>
+                <p class="muted">A multimodal emotional wellness companion built with care and transparency.</p>
+                <div class="dashboard-grid" style="margin-top:14px;">
+                    <div class="dashboard-card">
+                        <h3>Privacy First</h3>
+                        <ul class="clean-list">
+                            <li>Camera &amp; mic stay off until you explicitly click them</li>
+                            <li>Crisis phrases never post publicly in Community</li>
+                            <li>Guest sessions stay isolated per browser</li>
+                        </ul>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Model Transparency</h3>
+                        <div id="modelInfoBox" class="muted small">Click to load evaluation stats...</div>
+                    </div>
+                </div>
             </div>
 
             <!-- REPORT -->

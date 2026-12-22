@@ -1774,3 +1774,72 @@ setInterval(function() {
         loadCommunity();
     }
 }, 15000);
+
+
+/* PWA SERVICE WORKER & INSTALL PROMPT */
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    });
+}
+let _deferredInstall = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    _deferredInstall = e;
+    const btn = document.getElementById("installAppBtn");
+    if (btn) btn.style.display = "block";
+});
+async function installMindMitra() {
+    if (!_deferredInstall) return;
+    _deferredInstall.prompt();
+    await _deferredInstall.userChoice;
+    _deferredInstall = null;
+    const btn = document.getElementById("installAppBtn");
+    if (btn) btn.style.display = "none";
+}
+
+/* DAILY CHECK-IN REMINDER */
+async function setDailyReminder() {
+    const t = document.getElementById("reminderTime")?.value || "21:00";
+    try { localStorage.setItem("mindmitra_reminder", t); } catch (e) {}
+    if ("Notification" in window && Notification.permission !== "granted") {
+        try { await Notification.requestPermission(); } catch (e) {}
+    }
+    if (typeof mmToast === "function") mmToast("Daily check-in reminder saved for " + t + " 🌿");
+}
+setInterval(() => {
+    let saved = null;
+    try { saved = localStorage.getItem("mindmitra_reminder"); } catch (e) {}
+    if (!saved) return;
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    if (hhmm === saved && now.getSeconds() < 30) {
+        if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("MindMitra Check-in 🌿", { body: "How is your energy right now? Take 30 seconds to pause." });
+        } else if (typeof mmToast === "function") {
+            mmToast("Gentle check-in: how is your energy right now? 🌿");
+        }
+    }
+}, 30000);
+
+/* ABOUT & MODEL TRANSPARENCY (/api/model_info) */
+function loadModelInfo() {
+    const box = document.getElementById("modelInfoBox");
+    if (!box) return;
+    box.textContent = "Loading...";
+    fetch("/api/model_info")
+        .then(r => r.json())
+        .then(d => {
+            const parts = [];
+            if (d.training_summary) {
+                Object.entries(d.training_summary).forEach(([k, v]) => {
+                    if (typeof v !== "object") parts.push("<b>" + k.replace(/_/g, " ") + ":</b> " + v);
+                });
+            }
+            if (d.evaluation_results && d.evaluation_results.accuracy !== undefined) {
+                parts.push("<b>Test accuracy:</b> " + Math.round(d.evaluation_results.accuracy * 100) + "%");
+            }
+            box.innerHTML = parts.length ? parts.join("<br>") : "Trained scikit-learn text emotion model active.";
+        })
+        .catch(() => { box.textContent = "Trained scikit-learn text emotion model active."; });
+}

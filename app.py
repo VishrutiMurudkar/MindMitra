@@ -1,3 +1,5 @@
+from llm_engine import generate_warm_reply
+import json as _json
 import time
 from database import current_owner
 
@@ -269,7 +271,8 @@ def chat():
         reply_parts.append("It also sounds like you might be carrying signs of burnout—be extra gentle with your pace.")
     if followup:
         reply_parts.append(followup)
-    response = " ".join(p for p in reply_parts if p and str(p).strip())
+    _llm_reply = generate_warm_reply(user_message, emotion, language)
+    response = _llm_reply if _llm_reply else " ".join(p for p in reply_parts if p and str(p).strip())
 
     # Collect helpful analytics separately (skip empty / "insufficient data" noise)
     raw_signals = [memory_insight, pattern, insight, prediction, trend, intervention]
@@ -607,3 +610,14 @@ def face_emotion_route():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
+
+@app.route("/api/model_info")
+def model_info():
+    info = {"privacy": "Camera and mic stay off until clicked. Guest sessions are isolated per browser."}
+    for fname in ("training_summary.json", "evaluation_results.json"):
+        try:
+            with open(fname, "r", encoding="utf-8") as f:
+                info[fname.replace(".json", "")] = _json.load(f)
+        except Exception:
+            pass
+    return jsonify(info)
