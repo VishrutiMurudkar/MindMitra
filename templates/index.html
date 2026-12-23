@@ -34,23 +34,14 @@
                 <button class="help-pill" onclick="openCrisisModal()">24/7 Help</button>
             </div>
 
-            <div class="login-box">
-                <input id="username" placeholder="Username" autocomplete="username">
-                <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-                <div class="auth-actions">
-                    <button onclick="login()">Login</button>
-                    <button class="btn-outline" onclick="signup()">Sign up</button>
-                </div>
-                <a href="/logout" class="logout-link">Logout</a>
-                <div id="loginStatus"></div>
-            </div>
+
 
             <nav class="side-nav">
                 <div class="nav-group-label">Core Care</div>
                 <button class="nav-item" onclick="showSection('chat'); closeMobileSidebar()">💬 Chat</button>
                 <button class="nav-item" onclick="showSection('checkin'); closeMobileSidebar()">📅 Daily Check-In</button>
                 <button class="nav-item" onclick="showSection('journal'); closeMobileSidebar()">📓 Journal</button>
-                <button class="nav-item" onclick="showSection('dashboard'); closeMobileSidebar()">🧠 AI Dashboard</button>
+                <button class="nav-item" onclick="showSection('dashboard'); closeMobileSidebar(); if(typeof loadDashboard==='function') loadDashboard()">🧠 AI Dashboard</button>
                 <button class="nav-item" onclick="showSection('community'); closeMobileSidebar()">🤝 Community</button>
                 <button class="nav-item" onclick="showSection('support'); closeMobileSidebar(); loadTherapists()">🆘 Support &amp; Helplines</button>
                 <button class="nav-item" onclick="showSection('about'); closeMobileSidebar(); loadModelInfo()">ℹ️ About &amp; Privacy</button>
@@ -67,6 +58,7 @@
             </nav>
 
             <p class="muted" style="font-size:11px;text-align:center;line-height:1.4;">Wellness companion only · Preview data may reset on server restart.</p>
+            <button class="auth-trigger" onclick="openAuthModal()">Account · Guest mode</button>
             <button class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
         </aside>
 
@@ -84,7 +76,13 @@
                     <p class="muted">A calm, private space. Camera &amp; mic stay off until you click them.</p>
                 </div>
 
-                <div class="status-strip">
+                <details class="card signals-drawer" style="margin-bottom:14px;">
+                    <summary class="drawer-summary">
+                        <span>AI Signals &amp; Emotion Meter <span class="badge">Optional</span></span>
+                        <span class="muted small">Show</span>
+                    </summary>
+                    <div style="margin-top:12px;">
+                        <div class="status-strip">
                     <div class="ai-avatar-container">
                         <div id="aiAvatar" class="ai-avatar-face">🙂</div>
                         <p id="avatarMood">AI is listening</p>
@@ -103,6 +101,8 @@
                     <div class="meter-row"><span>Sadness</span><div class="meter-track"><div id="sadnessBar" class="meter-fill" style="width:0%;background:#6D5F99;"></div></div></div>
                     <div class="meter-row"><span>Happiness</span><div class="meter-track"><div id="happinessBar" class="meter-fill" style="width:0%;background:#4A7C6F;"></div></div></div>
                 </div>
+                    </div>
+                </details>
                 <div id="chatbox">
                     <div class="bot-message">
                         Hello! MindMitra here 🌿 I'm here to listen and support you.
@@ -433,12 +433,34 @@
         function openCrisisModal() {
             document.getElementById('crisisModal').style.display = 'flex';
         }
+        function openAuthModal() { document.getElementById('authModal').style.display = 'flex'; }
+        function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
         function closeCrisisModal() {
             document.getElementById('crisisModal').style.display = 'none';
         }
     </script>
     <script src="/static/script.js"></script>
     <div id="mmToast" class="mm-toast"></div>
+
+    <!-- CLEAN AUTH MODAL (hidden until requested) -->
+    <div id="authModal" class="modal">
+        <div class="breathing-box" style="text-align:left;max-width:360px;">
+            <h2 style="margin-top:0;">Sign in to MindMitra</h2>
+            <p class="muted small" style="margin-bottom:12px;">Optional — you can also continue privately as a guest.</p>
+            <div class="login-box" style="background:transparent;padding:0;">
+                <input id="username" placeholder="Username" autocomplete="username">
+                <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+                <div class="auth-actions">
+                    <button onclick="login()">Login</button>
+                    <button class="btn-outline" onclick="signup()">Sign up</button>
+                </div>
+                <a href="/logout" class="logout-link">Logout</a>
+                <div id="loginStatus"></div>
+            </div>
+            <button class="btn-outline" style="width:100%;margin-top:12px;" onclick="closeAuthModal()">Continue as Guest</button>
+        </div>
+    </div>
+
 </body>
 
 </html>
