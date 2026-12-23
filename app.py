@@ -1,4 +1,4 @@
-from llm_engine import generate_warm_reply
+from llm_engine import generate_warm_reply, get_llm_status
 import json as _json
 import time
 from database import current_owner
@@ -640,3 +640,8 @@ def delete_my_data():
         return jsonify({"message": "Your personal session entries have been cleared."})
     except Exception:
         return jsonify({"message": "Could not clear data right now."}), 500
+
+
+@app.route("/api/ai_status")
+def ai_status():
+    return jsonify(get_llm_status())

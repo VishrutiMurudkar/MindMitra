@@ -1,31 +1,89 @@
 import json
 import os
+import random
 import urllib.request
+from collections import deque
 
-def generate_warm_reply(user_message, emotion, language="en"):
-    """
-    Uses GEMINI_API_KEY if set in environment variables (e.g., on Render).
-    Returns None when not configured or on error so app.py falls back cleanly
-    to its existing rule-based reply.
-    """
+# Keeps short in-memory recent turns per owner/session (clears on restart)
+_RECENT_TURNS = {}
+_LAST_STATUS = {"llm_configured": False, "last_mode": "not_used", "last_error": None}
+
+_FALLBACK_VARIETY = {
+    "stress": [
+        "That sounds like a lot of weight to hold at once. What's the single smallest part you could pause or drop for the next 15 minutes?",
+        "I hear how tense things feel right now. Try unclenching your jaw and exhaling slowly—what's pressing on you most?",
+        "Pressure can make everything feel urgent at the same time. If you only had to finish one small thing today, which would it be?",
+    ],
+    "anxiety": [
+        "Racing thoughts are exhausting. Let's anchor for a second—what's one solid thing you can feel right under your hands right now?",
+        "It's completely understandable to feel on edge. Do you want to unpack what triggered this, or take a 60-second breathing pause first?",
+        "Anxiety loves 'what-ifs.' Right here in this minute, what's actually true and within your control?",
+    ],
+    "sadness": [
+        "I'm really sorry today feels heavy. You don't have to fix it right away—just taking a quiet breath here counts.",
+        "It makes sense to feel worn down when things hurt. Is there someone gentle you'd feel okay texting today?",
+        "Heavy days deserve extra softness, not pressure to 'cheer up.' I'm listening if you want to say more.",
+    ],
+    "neutral": [
+        "Thanks for checking in. Even ordinary days are worth noticing—what's taking up the most headspace right now?",
+        "I'm here and listening. Anything small on your mind you'd like to talk through or sort out?",
+        "Glad you paused to check in today. How's your energy holding up compared to this morning?",
+    ],
+}
+
+def pick_varied_fallback(emotion):
+    key = (emotion or "neutral").lower()
+    if key not in _FALLBACK_VARIETY:
+        key = "neutral"
+    return random.choice(_FALLBACK_VARIETY[key])
+
+def get_llm_status():
+    return {
+        "llm_configured": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+        "last_mode": _LAST_STATUS["last_mode"],
+        "last_error": _LAST_STATUS["last_error"],
+    }
+
+def generate_warm_reply(user_message, emotion, language="en", owner="guest"):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    _LAST_STATUS["llm_configured"] = bool(api_key)
     if not api_key or not user_message:
-        return None
+        _LAST_STATUS["last_mode"] = "fallback_no_key"
+        return pick_varied_fallback(emotion)
 
+    history = _RECENT_TURNS.setdefault(owner, deque(maxlen=6))
+    history_text = "\n".join(f"{role}: {msg}" for role, msg in history)
     lang_name = {"hi": "Hindi", "mr": "Marathi"}.get(language, "English")
+
     prompt = (
-        f"You are MindMitra, a calm, warm, empathetic emotional wellness companion. "
-        f"The user feels roughly '{emotion}'. Reply in {lang_name} in 2-3 short, gentle, "
-        f"grounded sentences. Validate their feeling and offer one tiny, non-preachy next step. "
-        f"Never diagnose or give medical advice.\n\nUser message: {user_message}"
+        f"You are MindMitra, a calm, perceptive emotional wellness companion. "
+        f"Detected mood hint: '{emotion}'. Reply in {lang_name} in 2-3 natural, varied, "
+        f"non-repetitive sentences. Never repeat phrases from your previous turns. "
+        f"Acknowledge what the user actually said, avoid clinical/diagnostic claims, "
+        f"and ask at most one gentle follow-up question.\n\n"
+        f"Recent conversation:\n{history_text}\n\n"
+        f"User now says: {user_message}"
     )
+
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.85, "maxOutputTokens": 180},
+    }).encode("utf-8")
+
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            return text if text else None
-    except Exception:
-        return None
+            if text:
+                history.append(("User", user_message))
+                history.append(("MindMitra", text))
+                _LAST_STATUS["last_mode"] = "gemini_live"
+                _LAST_STATUS["last_error"] = None
+                return text
+    except Exception as e:
+        _LAST_STATUS["last_mode"] = "fallback_error"
+        _LAST_STATUS["last_error"] = type(e).__name__
+
+    return pick_varied_fallback(emotion)
