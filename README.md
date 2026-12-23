@@ -1,24 +1,41 @@
 # MindMitra — AI Emotional Wellness Assistant
 
-MindMitra is a responsive, privacy-first multimodal emotional wellness web app built with Flask and vanilla HTML/CSS/JavaScript.
+MindMitra is a responsive, privacy-first multimodal emotional wellness web app built with Flask, scikit-learn, and vanilla HTML/CSS/JavaScript.
 
-## Features
-- **Multimodal Emotion Analysis:** Text emotion detection (scikit-learn), voice emotion detection (librosa), facial emotion recognition (FER / OpenCV), and live typing stress behavior.
-- **Instant Calm & Grounding:** Guided breathing modal with offline Web Audio ambient sound, reset timer (1m / 2m / 5m), and a 5-4-3-2-1 sensory grounding tool.
-- **Emotional Analytics & Growth:** Live Emotion Meter, mood trend charts (Chart.js), drift analysis, trigger heatmap, forecasting, self-reflection, and downloadable PDF reports.
-- **Supportive Community & Safety:** Peer check-in feed, daily habit builder, music therapy across every emotion, situational quick-start chips, shareable Calm Cards, and a dedicated **Support & Helplines** tab (Tele-MANAS 14416, Kiran, AASRA, iCALL).
-- **Multilingual & Mobile-First:** Supports English, Hindi, and Marathi with responsive mobile slide-out navigation and Dark Mode.
+## Key Features
+- **Live Cloud Capabilities:**
+  - Text emotion detection (scikit-learn) with abstention to neutral when unsure
+  - Context-aware supportive replies via Gemini API (when GEMINI_API_KEY is configured), with varied non-repetitive warm fallbacks
+  - Deterministic crisis detection guardrail on both Chat and Community posts
+  - Live client-side typing cadence indicator
+  - Music therapy recommendations across every emotion + offline Web Audio ambient calm sound
+  - Guided breathing modal with 1m / 2m / 5m reset timer and 5-4-3-2-1 sensory grounding
+  - Installable PWA shell (manifest.json + service worker) and daily check-in reminders
+  - Dedicated Support & Helplines tab (Tele-MANAS 14416, Kiran, AASRA, iCALL)
+  - DPDP-friendly Delete My Data control and isolated per-browser guest sessions
+- **Local / Beta Capabilities:**
+  - Facial emotion recognition (FER / OpenCV / TensorFlow)
+  - Voice emotion estimation (librosa)
+  - Both degrade safely to neutral when heavy ML dependencies are omitted on lightweight cloud hosting
 
 ## Tech Stack
-- **Backend:** Python, Flask, Gunicorn, SQLite
-- **AI / ML:** scikit-learn, FER (TensorFlow), OpenCV, librosa, deep-translator
-- **Frontend:** HTML, CSS, JavaScript, Chart.js
+- Backend: Python, Flask, Gunicorn, SQLite (configurable via MINDMITRA_DB_PATH)
+- AI / ML: scikit-learn, optional Gemini API (stdlib urllib), FER, OpenCV, librosa, deep-translator
+- Frontend: HTML, CSS, JavaScript, Chart.js
+
+## Documentation & Tests
+- See ARCHITECTURE.md for module organization
+- See MODEL_CARD.md for limitations, abstention behavior, and safety scope
+- Run automated safety tests:
+
+    python3 -m unittest test_safety.py -v
 
 ## Run Locally
     pip install -r requirements.txt
     python app.py
 
-## Production
+## Lightweight Production Deploy (Render)
+    pip install -r requirements-render.txt
     gunicorn app:app
 
-> **Note:** MindMitra is a wellness companion and not a substitute for professional medical diagnosis or emergency care. In India, call **Tele-MANAS at 14416** or **1-800-891-4416** (24/7, toll-free).
+> Note: MindMitra is an emotional wellness companion and not a substitute for professional medical diagnosis or emergency care. In India, call Tele-MANAS at 14416 or 1-800-891-4416 (24/7, toll-free).
