@@ -27,8 +27,9 @@ class MindMitraSafetyTests(unittest.TestCase):
         r = self.client.get("/therapists")
         self.assertEqual(r.status_code, 200)
         data = r.get_json()
-        self.assertIsInstance(data, list)
-        self.assertGreaterEqual(len(data), 1)
+        items = data.get("therapists", data) if isinstance(data, dict) else data
+        self.assertIsInstance(items, list)
+        self.assertGreaterEqual(len(items), 1)
 
     def test_model_info_endpoint(self):
         r = self.client.get("/api/model_info")

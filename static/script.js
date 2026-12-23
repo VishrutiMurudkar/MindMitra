@@ -1605,8 +1605,9 @@ function loadTherapists() {
     box.innerHTML = "<p class='muted'>Loading support resources...</p>";
     fetch("/therapists")
         .then(res => res.json())
-        .then(list => {
-            if (!Array.isArray(list) || !list.length) {
+        .then(data => {
+            const list = Array.isArray(data) ? data : (data.therapists || []);
+            if (!list.length) {
                 box.innerHTML = "<p class='muted'>No resources found.</p>";
                 return;
             }
