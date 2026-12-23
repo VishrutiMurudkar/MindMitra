@@ -271,7 +271,7 @@ def chat():
         reply_parts.append("It also sounds like you might be carrying signs of burnout—be extra gentle with your pace.")
     if followup:
         reply_parts.append(followup)
-    _llm_reply = generate_warm_reply(user_message, emotion, language)
+    _llm_reply = generate_warm_reply(user_message, emotion, language, owner=current_owner())
     response = _llm_reply if _llm_reply else " ".join(p for p in reply_parts if p and str(p).strip())
 
     # Collect helpful analytics separately (skip empty / "insufficient data" noise)
@@ -295,6 +295,7 @@ def chat():
         "response": response,
         "emotion": emotion,
         "ai_context": ai_context,
+        "ai_source": get_llm_status()["last_mode"],
         "recommendations": recommendations,
         "micro_solutions": solutions,
         "recovery_plan": recovery_plan,
