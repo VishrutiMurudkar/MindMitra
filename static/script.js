@@ -1843,3 +1843,17 @@ function loadModelInfo() {
         })
         .catch(() => { box.textContent = "Trained scikit-learn text emotion model active."; });
 }
+
+
+/* DELETE MY DATA (DPDP-friendly user control) */
+function deleteMyData() {
+    fetch("/api/delete_my_data", { method: "POST" })
+        .then(r => r.json())
+        .then(d => {
+            try { localStorage.removeItem("mindmitra_reminder"); } catch (e) {}
+            if (typeof mmToast === "function") mmToast(d.message || "Your data was cleared.");
+        })
+        .catch(() => {
+            if (typeof mmToast === "function") mmToast("Could not clear data right now.");
+        });
+}

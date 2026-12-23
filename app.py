@@ -621,3 +621,22 @@ def model_info():
         except Exception:
             pass
     return jsonify(info)
+
+
+@app.route("/api/delete_my_data", methods=["POST"])
+def delete_my_data():
+    try:
+        from database import get_connection, current_owner
+        owner = current_owner()
+        conn = get_connection()
+        cur = conn.cursor()
+        for table in ("mood_history", "journal_entries"):
+            try:
+                cur.execute(f"DELETE FROM {table} WHERE owner = ?", (owner,))
+            except Exception:
+                pass
+        conn.commit()
+        conn.close()
+        return jsonify({"message": "Your personal session entries have been cleared."})
+    except Exception:
+        return jsonify({"message": "Could not clear data right now."}), 500
