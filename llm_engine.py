@@ -1,12 +1,12 @@
 import json
 import os
 import random
-import urllib.request
 import urllib.error
+import urllib.request
 from collections import deque
 
-# Keeps short in-memory recent turns per owner/session (clears on restart)
 _RECENT_TURNS = {}
+_CACHED_MODEL = None
 _LAST_STATUS = {"llm_configured": False, "last_mode": "not_used", "last_error": None}
 
 _FALLBACK_VARIETY = {
@@ -45,7 +45,23 @@ def get_llm_status():
         "last_error": _LAST_STATUS["last_error"],
     }
 
+def _discover_models(api_key):
+    """Fetch active generateContent models directly from Google AI API."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    with urllib.request.urlopen(url, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    candidates = []
+    for m in data.get("models", []):
+        methods = m.get("supportedGenerationMethods", [])
+        name = m.get("name", "").replace("models/", "")
+        if "generateContent" in methods and "gemini" in name.lower():
+            candidates.append(name)
+    # Prefer flash models (fastest & cheapest)
+    candidates.sort(key=lambda n: (0 if "flash" in n.lower() else 1, 0 if "lite" not in n.lower() else 1))
+    return candidates[:4]
+
 def generate_warm_reply(user_message, emotion, language="en", owner="guest"):
+    global _CACHED_MODEL
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     _LAST_STATUS["llm_configured"] = bool(api_key)
     if not api_key or not user_message:
@@ -71,8 +87,20 @@ def generate_warm_reply(user_message, emotion, language="en", owner="guest"):
         "generationConfig": {"temperature": 0.85, "maxOutputTokens": 180},
     }).encode("utf-8")
 
-    last_err = None
-    for model_name in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+    errors = []
+    models_to_try = [_CACHED_MODEL] if _CACHED_MODEL else []
+    try:
+        for m in _discover_models(api_key):
+            if m not in models_to_try:
+                models_to_try.append(m)
+    except urllib.error.HTTPError as e:
+        errors.append(f"list_models:HTTP_{e.code}")
+    except Exception as e:
+        errors.append(f"list_models:{type(e).__name__}")
+
+    for model_name in models_to_try:
+        if not model_name:
+            continue
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         try:
@@ -80,17 +108,17 @@ def generate_warm_reply(user_message, emotion, language="en", owner="guest"):
                 data = json.loads(resp.read().decode("utf-8"))
                 text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
                 if text:
+                    _CACHED_MODEL = model_name
                     history.append(("User", user_message))
                     history.append(("MindMitra", text))
                     _LAST_STATUS["last_mode"] = f"gemini_live:{model_name}"
                     _LAST_STATUS["last_error"] = None
                     return text
         except urllib.error.HTTPError as e:
-            last_err = f"{model_name}:HTTP_{e.code}"
+            errors.append(f"{model_name}:HTTP_{e.code}")
         except Exception as e:
-            last_err = f"{model_name}:{type(e).__name__}"
+            errors.append(f"{model_name}:{type(e).__name__}")
 
     _LAST_STATUS["last_mode"] = "fallback_error"
-    _LAST_STATUS["last_error"] = last_err
-
+    _LAST_STATUS["last_error"] = "; ".join(errors) or "no_models_found"
     return pick_varied_fallback(emotion)
