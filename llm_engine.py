@@ -54,11 +54,11 @@ def _discover_models(api_key):
     for m in data.get("models", []):
         methods = m.get("supportedGenerationMethods", [])
         name = m.get("name", "").replace("models/", "")
-        if "generateContent" in methods and "gemini" in name.lower():
+        if "generateContent" in methods and "gemini" in name.lower() and not any(b in name.lower() for b in ("tts", "image", "audio", "embedding", "live", "imagen", "veo", "whisper")):
             candidates.append(name)
     # Prefer flash models (fastest & cheapest)
     candidates.sort(key=lambda n: (0 if "flash" in n.lower() else 1, 0 if "lite" not in n.lower() else 1))
-    return candidates[:4]
+    return candidates[:8]
 
 def generate_warm_reply(user_message, emotion, language="en", owner="guest"):
     global _CACHED_MODEL
