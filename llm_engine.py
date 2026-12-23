@@ -2,6 +2,7 @@ import json
 import os
 import random
 import urllib.request
+import urllib.error
 from collections import deque
 
 # Keeps short in-memory recent turns per owner/session (clears on restart)
@@ -65,25 +66,31 @@ def generate_warm_reply(user_message, emotion, language="en", owner="guest"):
         f"User now says: {user_message}"
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.85, "maxOutputTokens": 180},
     }).encode("utf-8")
 
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            if text:
-                history.append(("User", user_message))
-                history.append(("MindMitra", text))
-                _LAST_STATUS["last_mode"] = "gemini_live"
-                _LAST_STATUS["last_error"] = None
-                return text
-    except Exception as e:
-        _LAST_STATUS["last_mode"] = "fallback_error"
-        _LAST_STATUS["last_error"] = type(e).__name__
+    last_err = None
+    for model_name in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if text:
+                    history.append(("User", user_message))
+                    history.append(("MindMitra", text))
+                    _LAST_STATUS["last_mode"] = f"gemini_live:{model_name}"
+                    _LAST_STATUS["last_error"] = None
+                    return text
+        except urllib.error.HTTPError as e:
+            last_err = f"{model_name}:HTTP_{e.code}"
+        except Exception as e:
+            last_err = f"{model_name}:{type(e).__name__}"
+
+    _LAST_STATUS["last_mode"] = "fallback_error"
+    _LAST_STATUS["last_error"] = last_err
 
     return pick_varied_fallback(emotion)
